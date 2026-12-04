@@ -1,50 +1,21 @@
 {
   "name": "five-in-a-row",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "homepage": "https://sanya-shch.github.io/five-in-a-row/",
-  "dependencies": {
-    "firebase": "9.15.0",
-    "react": "17.0.1",
-    "react-dom": "17.0.1",
-    "react-router-dom": "6.4.5",
-    "react-scripts": "4.0.1",
-    "uuid": "9.0.0"
+  "type": "module",
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
-    "start": "react-app-rewired start",
-    "build": "react-app-rewired build",
-    "test": "react-app-rewired test",
-    "eject": "react-scripts eject",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
-  "devDependencies": {
-    "@babel/plugin-proposal-decorators": "7.20.5",
-    "customize-cra": "1.0.0",
-    "gh-pages": "4.0.0",
-    "mobx": "6.7.0",
-    "mobx-react-lite": "3.4.0",
-    "prettier": "2.7.1",
-    "react-app-rewired": "2.2.1",
-    "sass": "1.56.2"
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
   }
 }
