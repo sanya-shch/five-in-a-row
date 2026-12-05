@@ -5,6 +5,7 @@ import {
   countTokens,
   createEmptyBoard,
   getCell,
+  hasEmptySubgrid,
   isBoard,
   isBoardFull,
   isCellEmpty,
@@ -253,5 +254,23 @@ describe("rotateSubgrid", () => {
     const board = createEmptyBoard();
     expect(() => rotateSubgrid(board, 9, "cw")).toThrow(RangeError);
     expect(() => rotateSubgrid(board, -1, "cw")).toThrow(RangeError);
+  });
+});
+
+describe("hasEmptySubgrid", () => {
+  it("is true for an empty board", () => {
+    expect(hasEmptySubgrid(createEmptyBoard())).toBe(true);
+  });
+
+  it("is true until every subgrid holds a token", () => {
+    // one token in the middle cell of each subgrid, one subgrid short
+    const centers = [10, 13, 16, 37, 40, 43, 64, 67, 70];
+    let board = createEmptyBoard();
+    for (const [i, center] of centers.entries()) {
+      expect(hasEmptySubgrid(board)).toBe(true);
+      board = placeToken(board, center, "red");
+      expect(subgridOf(center)).toBe(i);
+    }
+    expect(hasEmptySubgrid(board)).toBe(false);
   });
 });

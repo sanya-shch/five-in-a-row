@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { createEmptyBoard, getCell, placeToken } from "./board";
 import { CELL_COUNT } from "./constants";
-import { applyAction, createRoom, getCurrentPlayer, getFreeColors } from "./game";
+import {
+  applyAction,
+  createRoom,
+  getCurrentPlayer,
+  getFreeColors,
+  isRotationOptional,
+} from "./game";
+import { DEFAULT_RULES } from "./game-types";
 import { PLAYER_COLORS } from "./types";
 import { errorCode, lobby, makeBoard, playing, unwrap, withBoard } from "./test-helpers";
 
@@ -17,12 +24,17 @@ describe("createRoom", () => {
     expect(state.phase).toBe("lobby");
     expect(state.players).toEqual([{ id: "h", name: "Ann", color: "blue" }]);
     expect(state.version).toBe(0);
-    expect(state.rules.allowSkipRotation).toBe(false);
+    expect(state.rules).toEqual(DEFAULT_RULES);
+    expect(DEFAULT_RULES).toEqual({
+      checkWinAfterPlacement: true,
+      rotationPolicy: "when-empty-subgrid",
+      simultaneousWin: "draw",
+    });
   });
 
   it("merges custom rules over the defaults", () => {
-    const state = lobby(1, { allowSkipRotation: true });
-    expect(state.rules.allowSkipRotation).toBe(true);
+    const state = lobby(1, { rotationPolicy: "always-required" });
+    expect(state.rules.rotationPolicy).toBe("always-required");
     expect(state.rules.checkWinAfterPlacement).toBe(true);
   });
 
@@ -193,18 +205,64 @@ describe("commitTurn", () => {
     expect(attempt("p2", turn(0))).toBe("cell-occupied");
     expect(attempt("p2", turn(CELL_COUNT))).toBe("invalid-cell");
     expect(attempt("p2", turn(5, 9))).toBe("invalid-rotation");
-    expect(attempt("p2", { type: "commitTurn", cell: 5 })).toBe("rotation-required");
   });
 
   it("only works while a game is running", () => {
     expect(errorCode(applyAction(lobby(2), "p1", turn(0)))).toBe("wrong-phase");
   });
 
-  it("can skip the rotation when the rules allow it", () => {
-    const state = playing(2, { allowSkipRotation: true });
-    const next = unwrap(applyAction(state, "p1", { type: "commitTurn", cell: 7 }));
+});
+
+describe("rotation policy", () => {
+  const skip = (cell: number) => ({ type: "commitTurn", cell }) as const;
+
+  // one token in each of the nine subgrids except the last one (cell 80)
+  const eightFilled = makeBoard("g..g..g", "", "", "g..g..g", "", "", "g..g");
+  const allFilled = makeBoard("g..g..g", "", "", "g..g..g", "", "", "g..g..g");
+
+  it("lets the first turns skip the rotation while a subgrid is empty", () => {
+    const next = unwrap(applyAction(playing(2), "p1", skip(7)));
     expect(getCell(next.board, 7)).toBe("green");
     expect(getCurrentPlayer(next)?.id).toBe("p2");
+  });
+
+  it("still allows a rotation while skipping is possible", () => {
+    const next = unwrap(applyAction(playing(2), "p1", turn(7, 4)));
+    expect(getCurrentPlayer(next)?.id).toBe("p2");
+  });
+
+  it("allows skipping when the placed token is not the last empty subgrid", () => {
+    const state = withBoard(playing(2), eightFilled);
+    // cell 8 sits in an already filled subgrid, so subgrid 8 stays empty
+    expect(errorCode(applyAction(state, "p1", skip(8)))).toBeNull();
+  });
+
+  it("requires a rotation once every subgrid holds a token", () => {
+    const state = withBoard(playing(2), allFilled);
+    expect(errorCode(applyAction(state, "p1", skip(1)))).toBe("rotation-required");
+    expect(errorCode(applyAction(state, "p1", turn(1, 4)))).toBeNull();
+  });
+
+  it("counts the placed token itself as filling the last empty subgrid", () => {
+    const state = withBoard(playing(2), eightFilled);
+    // cell 80 is the only token of subgrid 8, so after placing nothing is empty
+    expect(errorCode(applyAction(state, "p1", skip(80)))).toBe("rotation-required");
+  });
+
+  it("can always require or always allow the rotation", () => {
+    const strict = playing(2, { rotationPolicy: "always-required" });
+    expect(errorCode(applyAction(strict, "p1", skip(7)))).toBe("rotation-required");
+
+    const relaxed = withBoard(
+      playing(2, { rotationPolicy: "always-optional" }),
+      allFilled,
+    );
+    expect(errorCode(applyAction(relaxed, "p1", skip(1)))).toBeNull();
+  });
+
+  it("exposes the decision for the UI", () => {
+    expect(isRotationOptional(DEFAULT_RULES, createEmptyBoard())).toBe(true);
+    expect(isRotationOptional(DEFAULT_RULES, allFilled)).toBe(false);
   });
 });
 
@@ -227,7 +285,10 @@ describe("winning", () => {
   });
 
   it("waits for the rotation when win-after-placement is off", () => {
-    const state = withBoard(playing(2, { checkWinAfterPlacement: false }), fourGreen);
+    const state = withBoard(
+      playing(2, { checkWinAfterPlacement: false, rotationPolicy: "always-required" }),
+      fourGreen,
+    );
 
     const missing = applyAction(state, "p1", { type: "commitTurn", cell: 4 });
     expect(errorCode(missing)).toBe("rotation-required");
@@ -262,16 +323,19 @@ describe("winning", () => {
 
   it("gives a shared win to the first winner in turn order from the mover", () => {
     // seats: p1 green, p2 blue, p3 red; p2 moves, so order is p2, p3, p1
-    let state = withBoard(playing(3), doubleLine);
+    let state = withBoard(
+      playing(3, { simultaneousWin: "mover-first" }),
+      doubleLine,
+    );
     state = { ...state, currentPlayerId: "p2" };
     const done = unwrap(applyAction(state, "p2", turn(80, 4)));
     expect(done.outcome?.kind).toBe("win");
     expect(done.outcome?.kind === "win" && done.outcome.winnerId).toBe("p3");
   });
 
-  it("can call a shared win a draw instead", () => {
+  it("calls a shared win a draw by default", () => {
     let state = withBoard(
-      playing(3, { simultaneousWin: "draw", checkWinAfterPlacement: false }),
+      playing(3, { checkWinAfterPlacement: false }),
       doubleLine,
     );
     state = { ...state, currentPlayerId: "p2" };
@@ -341,10 +405,7 @@ describe("players leaving mid-game", () => {
 describe("leftover tokens", () => {
   it("do not turn a real win into a shared-win draw", () => {
     // red (p3) left a line behind; green forms its own, and the draw rule is on
-    let state = withBoard(
-      playing(3, { simultaneousWin: "draw" }),
-      makeBoard("ggggg", "rrrrr"),
-    );
+    let state = withBoard(playing(3), makeBoard("ggggg", "rrrrr"));
     state = unwrap(applyAction(state, "p1", { type: "kick", targetId: "p3" }));
     state = { ...state, currentPlayerId: "p2" };
 

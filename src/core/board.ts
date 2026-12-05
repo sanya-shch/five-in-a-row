@@ -130,6 +130,15 @@ export function rotateSubgrid(
   return freezeBoard(next);
 }
 
+// True while at least one of the nine subgrids holds no token at all.
+export function hasEmptySubgrid(board: Board): boolean {
+  const filled = new Set<number>();
+  board.forEach((cell, index) => {
+    if (cell !== null) filled.add(subgridOf(index));
+  });
+  return filled.size < SUBGRID_COUNT;
+}
+
 export function countTokens(board: Board, color: PlayerColor): number {
   return board.filter((cell) => cell === color).length;
 }

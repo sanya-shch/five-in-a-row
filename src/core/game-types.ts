@@ -7,20 +7,40 @@ export const MAX_PLAYERS = PLAYER_COLORS.length;
 export const MAX_NAME_LENGTH = 12;
 export const MAX_ID_LENGTH = 64;
 
-// Room-level switches chosen by the host; every one has a safe default.
+// "when-empty-subgrid": the rotation may be skipped while at least one of the
+//   nine subgrids holds no token, because turning an empty subgrid changes
+//   nothing anyway, so skipping is not really a special rule.
+// "always-required": every turn must end with a rotation.
+// "always-optional": every turn may skip the rotation.
+export type RotationPolicy =
+  | "when-empty-subgrid"
+  | "always-required"
+  | "always-optional";
+
+// "draw": several players completing lines on the same turn is a draw.
+// "mover-first": the first of them in turn order, starting from the player who
+//   moved, wins.
+export type SharedWinPolicy = "draw" | "mover-first";
+
+// Room-level switches chosen by the host.
+//
+// RULE-SWITCH: grep for this tag to find every place the rules are applied.
+// The defaults below are the game as currently designed; to change how the
+// game plays, edit DEFAULT_RULES (or pass overrides to createRoom):
+// - win only after the rotation, with the rotation always required:
+//   { checkWinAfterPlacement: false, rotationPolicy: "always-required" }
+// - the player who moved wins a shared win: { simultaneousWin: "mover-first" }
 export interface GameRules {
   // true: five in a row wins right after placing, before any rotation
   readonly checkWinAfterPlacement: boolean;
-  // true: a turn may end without rotating a subgrid
-  readonly allowSkipRotation: boolean;
-  // what happens when one rotation completes lines for several players
-  readonly simultaneousWin: "mover-first" | "draw";
+  readonly rotationPolicy: RotationPolicy;
+  readonly simultaneousWin: SharedWinPolicy;
 }
 
 export const DEFAULT_RULES: GameRules = {
   checkWinAfterPlacement: true,
-  allowSkipRotation: false,
-  simultaneousWin: "mover-first",
+  rotationPolicy: "when-empty-subgrid",
+  simultaneousWin: "draw",
 };
 
 export interface Player {

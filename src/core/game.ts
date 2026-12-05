@@ -1,6 +1,7 @@
 import {
   createEmptyBoard,
   getCell,
+  hasEmptySubgrid,
   isBoardFull,
   isCellIndex,
   isSubgridIndex,
@@ -303,7 +304,9 @@ function commitTurn(
 
   let board = placeToken(state.board, cell, mover.color);
 
-  // a winning placement ends the turn at once; any rotation is not applied
+  // RULE-SWITCH (win timing): with checkWinAfterPlacement a winning placement
+  // ends the turn at once and any rotation is not applied. Set the flag to
+  // false in DEFAULT_RULES to count wins only after the rotation.
   if (state.rules.checkWinAfterPlacement) {
     const outcome = evaluate(state, board, mover.id);
     if (outcome) return finish(state, board, outcome);
@@ -311,7 +314,7 @@ function commitTurn(
 
   if (rotation !== undefined) {
     board = rotateSubgrid(board, rotation.subgrid, rotation.direction);
-  } else if (!state.rules.allowSkipRotation) {
+  } else if (!isRotationOptional(state.rules, board)) {
     return reject("rotation-required", "A subgrid must be rotated");
   }
 
@@ -323,6 +326,20 @@ function commitTurn(
     currentPlayerId: nextPlayerId(state.players, mover.id),
     turn: state.turn + 1,
   });
+}
+
+// RULE-SWITCH (rotation): decides whether a turn may end without a rotation.
+// `board` is the board right after the token was placed, so the placed token
+// itself can be the one that fills the last empty subgrid.
+export function isRotationOptional(rules: GameRules, board: Board): boolean {
+  switch (rules.rotationPolicy) {
+    case "always-required":
+      return false;
+    case "always-optional":
+      return true;
+    case "when-empty-subgrid":
+      return hasEmptySubgrid(board);
+  }
 }
 
 // Runtime check: a rotation may come from the network despite its static type.
@@ -371,6 +388,10 @@ function evaluate(
   const winners = new Set(winningColors(lines));
   if (winners.size === 0) return null;
 
+  // RULE-SWITCH (shared win): several players completing lines on the same
+  // turn is a draw by default. To let the player who moved (or the next one in
+  // turn order) take the win instead, set simultaneousWin to "mover-first" in
+  // DEFAULT_RULES; the fallthrough below then picks that winner.
   if (winners.size > 1 && state.rules.simultaneousWin === "draw") {
     return { kind: "draw", reason: "simultaneous-win" };
   }
