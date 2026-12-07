@@ -11,6 +11,7 @@ import {
   isCellEmpty,
   isCellIndex,
   placeToken,
+  rotateCellIndex,
   rotateSubgrid,
   subgridOf,
   toCoords,
@@ -272,5 +273,28 @@ describe("hasEmptySubgrid", () => {
       expect(subgridOf(center)).toBe(i);
     }
     expect(hasEmptySubgrid(board)).toBe(false);
+  });
+});
+
+describe("rotateCellIndex", () => {
+  it("agrees with rotateSubgrid for every cell, subgrid and direction", () => {
+    for (const direction of ["cw", "ccw"] as const) {
+      for (let subgrid = 0; subgrid < SUBGRID_COUNT; subgrid++) {
+        for (let index = 0; index < CELL_COUNT; index++) {
+          const board = placeToken(createEmptyBoard(), index, "red");
+          const landed = rotateCellIndex(index, subgrid, direction);
+          const rotated = rotateSubgrid(board, subgrid, direction);
+          expect(getCell(rotated, landed)).toBe("red");
+        }
+      }
+    }
+  });
+
+  it("leaves cells outside the subgrid alone", () => {
+    expect(rotateCellIndex(0, 4, "cw")).toBe(0);
+  });
+
+  it("rejects an invalid subgrid", () => {
+    expect(() => rotateCellIndex(0, 9, "cw")).toThrow(RangeError);
   });
 });

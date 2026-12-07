@@ -1,6 +1,8 @@
-// Temporary entry point while the UI is being rebuilt on top of src/core.
-const root = document.querySelector<HTMLDivElement>("#app");
+import { createApp } from "./app/app";
+import "./styles/index.css";
+import { startShell } from "./ui/shell";
 
-if (root) {
-  root.textContent = "Five in a Row: rewrite in progress";
-}
+const root = document.querySelector<HTMLElement>("#app");
+if (!root) throw new Error("Missing #app mount point");
+
+startShell(root, createApp(window));

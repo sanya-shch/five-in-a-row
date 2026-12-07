@@ -1,4 +1,10 @@
-import { isCellEmpty, isCellIndex, placeToken, rotateSubgrid } from "./board";
+import {
+  isCellEmpty,
+  isCellIndex,
+  placeToken,
+  rotateCellIndex,
+  rotateSubgrid,
+} from "./board";
 import { applyAction, getCurrentPlayer, isRotationOptional } from "./game";
 import type { GameAction, GameState, Rotation } from "./game-types";
 import type { Board } from "./types";
@@ -52,6 +58,16 @@ export function previewBoard(state: GameState, draft: TurnDraft): Board {
   return draft.rotation === null
     ? placed
     : rotateSubgrid(placed, draft.rotation.subgrid, draft.rotation.direction);
+}
+
+// Where the picked token ends up once the chosen rotation is applied.
+export function draftTokenIndex(draft: TurnDraft): number | null {
+  if (draft.cell === null || draft.rotation === null) return draft.cell;
+  return rotateCellIndex(
+    draft.cell,
+    draft.rotation.subgrid,
+    draft.rotation.direction,
+  );
 }
 
 // Whether the rotation step may be skipped, for the "you can skip" hint. Before

@@ -130,6 +130,28 @@ export function rotateSubgrid(
   return freezeBoard(next);
 }
 
+// Where the token at `index` lands when `subgrid` is turned; cells outside the
+// subgrid stay where they are. Lets the UI follow a token through a rotation.
+export function rotateCellIndex(
+  index: number,
+  subgrid: number,
+  direction: RotationDirection,
+): number {
+  assertSubgridIndex(subgrid);
+  if (subgridOf(index) !== subgrid) return index;
+
+  const originRow = Math.floor(subgrid / SUBGRID_SIZE) * SUBGRID_SIZE;
+  const originCol = (subgrid % SUBGRID_SIZE) * SUBGRID_SIZE;
+  const last = SUBGRID_SIZE - 1;
+  const { row, col } = toCoords(index);
+  const localRow = row - originRow;
+  const localCol = col - originCol;
+
+  return direction === "cw"
+    ? toIndex(originRow + localCol, originCol + last - localRow)
+    : toIndex(originRow + last - localCol, originCol + localRow);
+}
+
 // True while at least one of the nine subgrids holds no token at all.
 export function hasEmptySubgrid(board: Board): boolean {
   const filled = new Set<number>();

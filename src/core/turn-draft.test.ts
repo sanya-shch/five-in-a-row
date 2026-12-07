@@ -7,6 +7,7 @@ import {
   EMPTY_DRAFT,
   canConfirm,
   canSkipShift,
+  draftTokenIndex,
   pickCell,
   pickRotation,
   previewBoard,
@@ -176,5 +177,15 @@ describe("syncDraft", () => {
   it("drops the draft when the game is over", () => {
     const finished = unwrap(applyAction(playing(2), "p2", { type: "leave" }));
     expect(syncDraft(finished, "p1", { cell: 4, rotation: null })).toBe(EMPTY_DRAFT);
+  });
+});
+
+describe("draftTokenIndex", () => {
+  it("follows the token through the chosen rotation", () => {
+    expect(draftTokenIndex(EMPTY_DRAFT)).toBeNull();
+    expect(draftTokenIndex({ cell: 30, rotation: null })).toBe(30);
+    // the top-left corner of the center subgrid turns into its top-right one
+    expect(draftTokenIndex({ cell: 30, rotation: cw4 })).toBe(32);
+    expect(draftTokenIndex({ cell: 0, rotation: cw4 })).toBe(0);
   });
 });

@@ -47,6 +47,23 @@ export default [
     },
   },
   {
+    // application state and sessions know nothing about the DOM layer
+    files: ["src/app/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/ui/**"],
+              message: "src/app must not depend on src/ui.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // plain JS config files sit outside the TS project: no type-aware rules
     files: ["**/*.js"],
     ...tseslint.configs.disableTypeChecked,

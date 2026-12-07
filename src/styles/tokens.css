@@ -1,0 +1,51 @@
+:root {
+  --bg: #e6f6ee;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --ink: #1e293b;
+  --muted: #64748b;
+  --line: #d5e0da;
+  --shadow: 0 10px 30px rgb(15 23 42 / 0.08);
+
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+
+  --font-ui: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Rubik Variable", "Inter Variable", system-ui, sans-serif;
+
+  --focus: 0 0 0 3px #fff, 0 0 0 6px #2563eb;
+}
+
+/* One palette per player color; components read the --c-* variables. */
+[data-color="green"] {
+  --c-hi: #6ee7b7;
+  --c-base: #10b981;
+  --c-shade: #047857;
+  --c-soft: #a7f3d0;
+  --c-ink: #064e3b;
+}
+
+[data-color="blue"] {
+  --c-hi: #93c5fd;
+  --c-base: #3b82f6;
+  --c-shade: #1d4ed8;
+  --c-soft: #d2d6de;
+  --c-ink: #1e3a8a;
+}
+
+[data-color="red"] {
+  --c-hi: #fca5a5;
+  --c-base: #ef4444;
+  --c-shade: #b91c1c;
+  --c-soft: #fecaca;
+  --c-ink: #991b1b;
+}
+
+[data-color="yellow"] {
+  --c-hi: #fde68a;
+  --c-base: #fbbf24;
+  --c-shade: #b45309;
+  --c-soft: #fef08a;
+  --c-ink: #78350f;
+}
