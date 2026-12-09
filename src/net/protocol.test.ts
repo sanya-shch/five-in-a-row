@@ -122,6 +122,12 @@ describe("host messages", () => {
     }
   });
 
+  it("accept fractional timestamps in the log but not negative ones", () => {
+    const entries = (at: number) => ({ ...hostMessages[2], entries: [{ id: 1, at, text: "x" }] });
+    expect(parseHostMessage(JSON.stringify(entries(1234.5))).ok).toBe(true);
+    expect(parseHostMessage(JSON.stringify(entries(-1))).ok).toBe(false);
+  });
+
   it("reject log entries with bad shapes", () => {
     const message = { ...hostMessages[2], entries: [{ id: 1, at: 1, text: 5 }] };
     expect(parseHostMessage(JSON.stringify(message)).ok).toBe(false);

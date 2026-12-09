@@ -4,8 +4,6 @@ export type PeerId = string;
 export type Unsubscribe = () => void;
 
 export interface Transport {
-  // this peer's own id inside the room
-  readonly selfId: PeerId;
   // peers currently reachable
   peers(): readonly PeerId[];
   send(to: PeerId, data: string): void;

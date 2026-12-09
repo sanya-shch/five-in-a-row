@@ -99,7 +99,6 @@ export function createMemoryNetwork(): MemoryNetwork {
       enter(member);
 
       return {
-        selfId,
         peers: () => others(member).map((m) => m.id),
         send: (to, data) => {
           const target = members.get(to);

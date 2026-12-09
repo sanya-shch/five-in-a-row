@@ -1,6 +1,8 @@
 import { isGameState } from "../core/state-guard";
 import type { GameState } from "../core/game-types";
 import type { WireLogEntry } from "../net/protocol";
+import { createMemoryStore, createStorageStore } from "./storage-store";
+import type { JsonStore } from "./storage-store";
 
 // A room saved by its host so a refreshed tab can pick the game back up.
 export interface PersistedRoom {
@@ -13,11 +15,7 @@ export interface PersistedRoom {
   readonly savedAt: number;
 }
 
-export interface RoomStore {
-  load(): PersistedRoom | null;
-  save(room: PersistedRoom): void;
-  clear(): void;
-}
+export type RoomStore = JsonStore<PersistedRoom>;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -59,47 +57,12 @@ export function parsePersistedRoom(value: unknown): PersistedRoom | null {
 }
 
 export function createMemoryRoomStore(): RoomStore {
-  let saved: string | null = null;
-  return {
-    load: () => (saved === null ? null : parsePersistedRoom(JSON.parse(saved))),
-    save: (room) => {
-      saved = JSON.stringify(room);
-    },
-    clear: () => {
-      saved = null;
-    },
-  };
+  return createMemoryStore(parsePersistedRoom);
 }
 
-// Backs a RoomStore with localStorage or sessionStorage. Storage may be full or
-// disabled (private mode), so every failure is swallowed: persistence is a
-// convenience and must never break a running game.
 export function createStorageRoomStore(
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
   key: string,
 ): RoomStore {
-  return {
-    load: () => {
-      try {
-        const raw = storage.getItem(key);
-        return raw === null ? null : parsePersistedRoom(JSON.parse(raw));
-      } catch {
-        return null;
-      }
-    },
-    save: (room) => {
-      try {
-        storage.setItem(key, JSON.stringify(room));
-      } catch {
-        // ignored on purpose, see above
-      }
-    },
-    clear: () => {
-      try {
-        storage.removeItem(key);
-      } catch {
-        // ignored on purpose, see above
-      }
-    },
-  };
+  return createStorageStore(storage, key, parsePersistedRoom);
 }

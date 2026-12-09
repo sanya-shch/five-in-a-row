@@ -1,11 +1,14 @@
 import type { App } from "../../app/app";
+import { colorLabel } from "../../app/match-log";
+import { describeNetError } from "../../app/messages";
 import { MAX_NAME_LENGTH, normalizeName } from "../../core/game-types";
 import { PLAYER_COLORS } from "../../core/types";
 import type { PlayerColor } from "../../core/types";
-import { colorLabel } from "../../app/match-log";
 import { createScope, el } from "../dom";
 import type { Unmount } from "../dom";
 import { icon } from "../icons";
+
+type Mode = "online" | "local";
 
 // Shown for both creating a room (no code) and joining one (with a code).
 export function mountJoin(
@@ -15,6 +18,12 @@ export function mountJoin(
 ): Unmount {
   const scope = createScope();
   let color: PlayerColor = "green";
+  let mode: Mode = "online";
+  let busy = false;
+  let disposed = false;
+  scope.add(() => {
+    disposed = true;
+  });
 
   const error = el("p", { class: "field__error", attrs: { role: "alert" } });
   const nameInput = el("input", {
@@ -44,7 +53,7 @@ export function mountJoin(
         on: {
           click: () => {
             color = value;
-            paintChips();
+            paint();
           },
         },
       },
@@ -52,30 +61,88 @@ export function mountJoin(
       el("span", { class: "color-chip__name", text: colorLabel(value) }),
     ),
   );
-  const paintChips = (): void => {
+
+  const modeHint = el("p", { class: "mode-hint" });
+  const submitLabel = el("span");
+  const submit = el(
+    "button",
+    { class: "btn btn--primary btn--xl", attrs: { type: "submit" } },
+    icon("check", 22),
+    submitLabel,
+  );
+  const modeButtons = (["online", "local"] as const).map((value) =>
+    el("button", {
+      class: "segmented__option",
+      text: value === "online" ? "Online with friends" : "On this device",
+      attrs: { type: "button", role: "radio", "data-mode": value },
+      on: {
+        click: () => {
+          mode = value;
+          paint();
+        },
+      },
+    }),
+  );
+
+  const paint = (): void => {
     for (const chip of chips) {
       const selected = chip.dataset["color"] === color;
       chip.setAttribute("aria-checked", String(selected));
       chip.classList.toggle("color-chip--selected", selected);
     }
+    for (const button of modeButtons) {
+      const selected = button.dataset["mode"] === mode;
+      button.setAttribute("aria-checked", String(selected));
+      button.classList.toggle("segmented__option--selected", selected);
+    }
+    modeHint.textContent =
+      mode === "online"
+        ? "Friends join with a short code or a link. No accounts, it runs in the browser."
+        : "Everybody plays on this device and passes it around.";
+    submit.disabled = busy;
+    submitLabel.textContent = busy
+      ? code === null && mode === "online"
+        ? "Creating room…"
+        : "Connecting…"
+      : code !== null
+        ? "Join Game Room"
+        : mode === "online"
+          ? "Create Online Room"
+          : "Create Local Game";
   };
-  paintChips();
+  paint();
 
-  const submit = (event: SubmitEvent): void => {
+  const onSubmit = (event: SubmitEvent): void => {
     event.preventDefault();
+    if (busy) return;
+
     const name = normalizeName(nameInput.value);
     if (name === null) {
       error.textContent = `Pick a name of 1 to ${MAX_NAME_LENGTH} characters.`;
       nameInput.focus();
       return;
     }
-    if (code !== null) {
-      // joining someone else's room needs the network layer, which comes next
-      error.textContent = "Online rooms are not available in this build yet.";
+    error.textContent = "";
+
+    if (code === null && mode === "local") {
+      const created = app.startLocalRoom(name, color);
+      error.textContent = created.ok ? "" : created.error.message;
       return;
     }
-    const created = app.startLocalRoom(name, color);
-    error.textContent = created.ok ? "" : created.error.message;
+
+    busy = true;
+    paint();
+    const attempt =
+      code === null
+        ? app.createOnlineRoom(name, color)
+        : app.joinOnlineRoom(code, name, color);
+    void attempt.then((outcome) => {
+      // on success the session starts and this screen is replaced
+      if (disposed) return;
+      busy = false;
+      error.textContent = outcome.ok ? "" : describeNetError(outcome.error);
+      paint();
+    });
   };
 
   const page = el(
@@ -103,19 +170,21 @@ export function mountJoin(
     ),
     el(
       "form",
-      { class: "card card--form", attrs: { novalidate: true }, on: { submit } },
+      { class: "card card--form", attrs: { novalidate: true }, on: { submit: onSubmit } },
       el("h1", { class: "card__title", text: code === null ? "Start the Battle" : "Join the Battle" }),
       el("p", { class: "card__subtitle", text: "Set up your profile to enter the game lobby" }),
+      code === null &&
+        el(
+          "div",
+          { class: "segmented", attrs: { role: "radiogroup", "aria-label": "Where to play" } },
+          ...modeButtons,
+        ),
+      code === null && modeHint,
       el("label", { class: "field__label", text: "WHAT'S YOUR NAME?", attrs: { for: "player-name" } }),
       nameInput,
       el("p", { class: "field__label", text: "CHOOSE YOUR COLOR TOKEN", attrs: { id: "color-label" } }),
       el("div", { class: "color-chips", attrs: { role: "radiogroup", "aria-labelledby": "color-label" } }, ...chips),
-      el(
-        "button",
-        { class: "btn btn--primary btn--xl", attrs: { type: "submit" } },
-        icon("check", 22),
-        code === null ? "Create Game Room" : "Join Game Room",
-      ),
+      submit,
       error,
     ),
   );

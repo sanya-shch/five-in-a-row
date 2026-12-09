@@ -96,6 +96,12 @@ function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
+// Timestamps may be fractional (performance.now() is), but never negative or
+// infinite.
+function isTime(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+
 function isIdList(value: unknown): value is string[] {
   return Array.isArray(value) && value.length <= 8 && value.every(isPlayerId);
 }
@@ -108,7 +114,7 @@ function isLogEntries(value: unknown): value is WireLogEntry[] {
       (entry: unknown) =>
         isRecord(entry) &&
         isCount(entry["id"]) &&
-        isCount(entry["at"]) &&
+        isTime(entry["at"]) &&
         typeof entry["text"] === "string" &&
         entry["text"].length <= 300,
     )

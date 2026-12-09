@@ -1,12 +1,15 @@
 import type { Result } from "../core/game-types";
 import { unwrap } from "../core/test-helpers";
 import type { PlayerColor } from "../core/types";
+import { createFakeTrystero } from "../net/fake-trystero";
 import { createManualScheduler } from "../net/manual-scheduler";
 import { createMemoryNetwork } from "../net/memory-transport";
 import { parseClientMessage, parseHostMessage } from "../net/protocol";
 import type { ClientMessage, HostMessage, Outcome } from "../net/protocol";
 import { roomIdFor } from "../net/room-code";
 import type { Timing } from "../net/timing";
+import type { Transport } from "../net/transport";
+import { createTrysteroTransportFactory } from "../net/trystero-transport";
 import { connectToRoom } from "./guest-session";
 import { createHostSession } from "./host-session";
 import type { HostSessionOptions } from "./host-session";
@@ -17,9 +20,26 @@ export const ROOM = roomIdFor(CODE);
 
 // Everything a networking test needs: a fake internet, a fake clock and short
 // helpers to seat a host and guests in one room.
-export function createWorld(timing: Partial<Timing> = {}) {
+// "trystero" sends everything through the Trystero adapter and a fake library,
+// so the same scenarios prove the adapter is a faithful transport.
+export type TransportMode = "memory" | "trystero";
+
+export function createWorld(
+  timing: Partial<Timing> = {},
+  mode: TransportMode = "memory",
+) {
   const net = createMemoryNetwork();
   const clock = createManualScheduler();
+
+  // each connection is its own "browser tab"
+  const connect = (peerId: string): Transport => {
+    if (mode === "memory") return net.connect(ROOM, peerId);
+    const fake = createFakeTrystero(net, [peerId]);
+    return createTrysteroTransportFactory({
+      joinRoom: fake.joinRoom,
+      appId: "test-app",
+    })(ROOM);
+  };
 
   // moves time forward in small steps, delivering messages after each one
   const run = (ms = 0, step = 500): void => {
@@ -35,7 +55,7 @@ export function createWorld(timing: Partial<Timing> = {}) {
     peerId = "host-peer",
   ): Result<Session> => {
     const result = createHostSession({
-      transport: net.connect(ROOM, peerId),
+      transport: connect(peerId),
       scheduler: clock,
       roomCode: CODE,
       host: { playerId: "host", name: "Hana", color: "green" },
@@ -57,7 +77,7 @@ export function createWorld(timing: Partial<Timing> = {}) {
     peerId = `peer-${label}`,
   ): Promise<Outcome<Session>> => {
     const pending = connectToRoom({
-      transport: net.connect(ROOM, peerId),
+      transport: connect(peerId),
       scheduler: clock,
       roomCode: CODE,
       identity: {
@@ -80,7 +100,7 @@ export function createWorld(timing: Partial<Timing> = {}) {
 
   // a bare connection that can say anything, for probing the protocol
   const rawPeer = (peerId: string) => {
-    const transport = net.connect(ROOM, peerId);
+    const transport = connect(peerId);
     const toClient: HostMessage[] = [];
     const toHost: ClientMessage[] = [];
     transport.onMessage((_from, data) => {

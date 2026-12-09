@@ -23,6 +23,7 @@ import { createScope, el, setText } from "../dom";
 import type { Unmount } from "../dom";
 import { icon } from "../icons";
 import { marble } from "../marble";
+import { createStatusBanner } from "../status-banner";
 
 const timeFormat = new Intl.DateTimeFormat([], {
   hour: "2-digit",
@@ -101,6 +102,7 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
   const page = el(
     "main",
     { class: "game" },
+    createStatusBanner(session, scope),
     el(
       "header",
       { class: "game__header" },
@@ -118,9 +120,16 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
           attrs: { type: "button" },
           on: {
             click: () => {
+              const { state, viewerId } = session.view.get();
+              const message =
+                session.kind === "local"
+                  ? "The game will be lost."
+                  : viewerId === state.hostId
+                    ? "The game ends for everyone in this room."
+                    : "You leave the match and your seat is given up.";
               void confirmDialog({
                 title: "Leave the match?",
-                message: "The game ends for everyone in this room.",
+                message,
                 confirmLabel: "Leave Match",
               }).then((confirmed) => {
                 if (confirmed) app.leave();
@@ -197,9 +206,10 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
       canRotate: isMine && draft.cell !== null,
     });
 
-    renderStep(state, mover, isMine);
+    const { offlineIds } = session.view.get();
+    renderStep(state, mover, isMine, offlineIds);
     renderActive(state, mover, isMine);
-    renderPlayers(state, mover);
+    renderPlayers(state, mover, offlineIds);
 
     const skippable = isMine && canSkipShift(state, draft);
     const placed = draft.cell !== null;
@@ -212,7 +222,12 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
     setText(status, message);
   }
 
-  function renderStep(state: GameState, mover: Player | undefined, isMine: boolean): void {
+  function renderStep(
+    state: GameState,
+    mover: Player | undefined,
+    isMine: boolean,
+    offlineIds: readonly string[],
+  ): void {
     stepBadges.replaceChildren();
     stepResultAction.replaceChildren();
     step.classList.toggle("step--result", state.phase === "finished");
@@ -240,7 +255,13 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
     if (!isMine) {
       setText(stepNumber, "…");
       setText(stepTitle, `Waiting for ${mover?.name ?? "the next player"}`);
-      setText(stepText, "Their turn is in progress.");
+      const gone = mover !== undefined && offlineIds.includes(mover.id);
+      setText(
+        stepText,
+        gone
+          ? "They lost their connection. The host can remove them if they do not come back."
+          : "Their turn is in progress.",
+      );
       return;
     }
 
@@ -280,13 +301,27 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
     );
   }
 
-  function renderPlayers(state: GameState, mover: Player | undefined): void {
+  function renderPlayers(
+    state: GameState,
+    mover: Player | undefined,
+    offlineIds: readonly string[],
+  ): void {
     setText(playersTitleCount, `${state.players.length} in the match`);
     const winner = winnerId(state.outcome);
     playerList.replaceChildren(
       ...state.players.map((player) => {
         const active = player.id === mover?.id;
-        const label = player.id === winner ? "Winner" : active ? "Active turn" : "Waiting…";
+        const gone = offlineIds.includes(player.id);
+        const { viewerId } = session.view.get();
+        const canRemove =
+          gone && session.kind === "online" && viewerId === state.hostId && state.phase === "playing";
+        const label = gone
+          ? "Reconnecting…"
+          : player.id === winner
+            ? "Winner"
+            : active
+              ? "Active turn"
+              : "Waiting…";
         return el(
           "li",
           { class: `match-player${active ? " match-player--active" : ""}`, attrs: { "data-color": player.color } },
@@ -295,7 +330,18 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
             el("span", { class: "match-player__name", text: player.name }),
             el("span", { class: "match-player__status", text: label }),
           ),
-          el("span", { class: "match-player__count", text: `${countTokens(state.board, player.color)} placed` }),
+          canRemove
+            ? el("button", {
+                class: "pill-btn pill-btn--small",
+                text: "Remove",
+                attrs: { type: "button" },
+                on: {
+                  click: () => {
+                    void session.dispatch({ type: "kick", targetId: player.id });
+                  },
+                },
+              })
+            : el("span", { class: "match-player__count", text: `${countTokens(state.board, player.color)} placed` }),
         );
       }),
     );

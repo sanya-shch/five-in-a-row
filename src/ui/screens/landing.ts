@@ -1,4 +1,5 @@
 import type { App } from "../../app/app";
+import { describeNetError } from "../../app/messages";
 import { normalizeRoomCode } from "../../app/routes";
 import { createScope, el } from "../dom";
 import type { Unmount } from "../dom";
@@ -38,17 +39,95 @@ export function mountLanding(root: HTMLElement, app: App): Unmount {
     app.router.navigate({ name: "join", code });
   };
 
+  // a one-time explanation of why the last session ended
+  const noticeText = el("span");
+  const notice = el(
+    "div",
+    { class: "notice", attrs: { role: "status" } },
+    noticeText,
+    el("button", {
+      class: "link-btn",
+      text: "Dismiss",
+      attrs: { type: "button" },
+      on: {
+        click: () => {
+          app.dismissNotice();
+        },
+      },
+    }),
+  );
+  const showNotice = (): void => {
+    const text = app.notice.get();
+    notice.hidden = text === null;
+    noticeText.textContent = text ?? "";
+  };
+  showNotice();
+  scope.add(app.notice.subscribe(showNotice));
+
+  // a room left over from a refresh or crash can be taken back
+  const saved = el("section", { class: "saved-room", attrs: { "aria-label": "Unfinished room" } });
+  const savedError = el("p", { class: "field__error", attrs: { role: "alert" } });
+  const renderSaved = (): void => {
+    const room = app.savedRoom();
+    saved.hidden = room === null;
+    if (room === null) return;
+
+    const resume = el("button", {
+      class: "btn btn--dark",
+      text: room.kind === "host" ? "Resume room" : "Rejoin room",
+      attrs: { type: "button" },
+    });
+    resume.addEventListener("click", () => {
+      resume.disabled = true;
+      resume.textContent = "Connecting…";
+      void app.resumeSavedRoom().then((outcome) => {
+        if (disposed) return;
+        savedError.textContent = outcome.ok ? "" : describeNetError(outcome.error);
+        renderSaved();
+      });
+    });
+    saved.replaceChildren(
+      el("p", { class: "saved-room__text" },
+        room.kind === "host" ? "You still have an open room: " : "You have a seat in room ",
+        el("strong", { text: room.roomCode }),
+      ),
+      el("div", { class: "saved-room__actions" },
+        resume,
+        el("button", {
+          class: "link-btn",
+          text: "Forget it",
+          attrs: { type: "button" },
+          on: {
+            click: () => {
+              app.forgetSavedRoom();
+              savedError.textContent = "";
+              renderSaved();
+            },
+          },
+        }),
+      ),
+      savedError,
+    );
+  };
+  let disposed = false;
+  scope.add(() => {
+    disposed = true;
+  });
+  renderSaved();
+
   const page = el(
     "main",
     { class: "page page--center" },
     el(
       "header",
       { class: "topbar" },
-      el("div", { class: "topbar__brand" }, icon("globe", 22), el("span", { text: "Local play" })),
+      el("div", { class: "topbar__brand" }, icon("globe", 22), el("span", { text: "Multiplayer edition" })),
     ),
     el(
       "section",
       { class: "hero" },
+      notice,
+      saved,
       el("h1", { class: "sticker", text: "Five in a Row" }),
       el("p", {
         class: "hero__tagline",
