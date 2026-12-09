@@ -47,6 +47,24 @@ export default [
     },
   },
   {
+    // transport and protocol code must not reach into app state or the DOM
+    files: ["src/net/**/*.ts"],
+    ignores: ["src/net/**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/app/**", "**/ui/**"],
+              message: "src/net must not depend on src/app or src/ui.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // application state and sessions know nothing about the DOM layer
     files: ["src/app/**/*.ts"],
     rules: {

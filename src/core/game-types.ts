@@ -105,6 +105,7 @@ export type GameAction =
 // Machine-readable so the UI can localize; the message is for logs.
 export type GameErrorCode =
   | "invalid-action"
+  | "offline"
   | "invalid-id"
   | "invalid-name"
   | "wrong-phase"

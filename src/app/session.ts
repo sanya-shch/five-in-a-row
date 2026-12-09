@@ -1,6 +1,7 @@
 import type { ActionResult } from "../core/game";
 import type { GameAction, GameState } from "../core/game-types";
 import type { PlayerColor } from "../core/types";
+import type { NetError } from "../net/protocol";
 import type { ReadonlyStore } from "./store";
 
 // What a screen needs to draw: the room plus who is looking at it. In a local
@@ -8,7 +9,21 @@ import type { ReadonlyStore } from "./store";
 export interface SessionView {
   readonly state: GameState;
   readonly viewerId: string;
+  // players whose connection dropped and who may still come back
+  readonly offlineIds: readonly string[];
 }
+
+export type CloseReason =
+  | "left"
+  | "kicked"
+  | "banned"
+  | "room-closed"
+  | "host-lost";
+
+export type SessionStatus =
+  | { readonly kind: "connected" }
+  | { readonly kind: "reconnecting"; readonly since: number }
+  | { readonly kind: "closed"; readonly reason: CloseReason };
 
 export interface LogEntry {
   readonly id: number;
@@ -29,6 +44,9 @@ export interface Session {
   readonly roomCode: string | null;
   readonly view: ReadonlyStore<SessionView>;
   readonly log: ReadonlyStore<readonly LogEntry[]>;
+  readonly status: ReadonlyStore<SessionStatus>;
+  // the latest problem reported by the host, e.g. a rejected action
+  readonly notice: ReadonlyStore<NetError | null>;
   readonly hotSeat: HotSeat | null;
   // performs the action as the viewer
   dispatch(action: GameAction): ActionResult;

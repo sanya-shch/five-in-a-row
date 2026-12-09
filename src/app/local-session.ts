@@ -8,7 +8,8 @@ import type {
 } from "../core/game-types";
 import type { PlayerColor } from "../core/types";
 import { describeTransition } from "./match-log";
-import type { LogEntry, Session, SessionView } from "./session";
+import type { NetError } from "../net/protocol";
+import type { LogEntry, Session, SessionStatus, SessionView } from "./session";
 import { createStore } from "./store";
 
 const HOST_ID = "p1";
@@ -28,8 +29,10 @@ function viewerFor(state: GameState): string {
     : state.hostId;
 }
 
+const NOBODY_OFFLINE: readonly string[] = [];
+
 function toView(state: GameState): SessionView {
-  return { state, viewerId: viewerFor(state) };
+  return { state, viewerId: viewerFor(state), offlineIds: NOBODY_OFFLINE };
 }
 
 // Hot-seat game: everything lives in memory and one device plays every seat.
@@ -47,6 +50,8 @@ export function createLocalSession(
   const now = options.now ?? Date.now;
   const view = createStore<SessionView>(toView(created.value));
   const log = createStore<readonly LogEntry[]>([]);
+  const status = createStore<SessionStatus>({ kind: "connected" });
+  const notice = createStore<NetError | null>(null);
   let nextEntryId = 1;
   let nextSeat = 2;
 
@@ -70,6 +75,8 @@ export function createLocalSession(
       roomCode: null,
       view,
       log,
+      status,
+      notice,
       hotSeat: {
         addPlayer: (name, color) => {
           const result = perform(`p${nextSeat}`, { type: "join", name, color });

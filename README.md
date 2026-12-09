@@ -25,7 +25,9 @@ npm run build        # production build into dist/
 ```
 src/
   core/    pure game rules (no DOM, no network)
-  app/     state and sessions: store, router, match log, local session
+  net/     transport interface, wire protocol, scheduler, room codes
+  app/     state and sessions: store, router, match log, local, host and guest
+           sessions, saved rooms
   ui/      DOM code: el() helper, components, screens, shell
   styles/  plain CSS: tokens, base, components, screens
   main.ts  composition root
