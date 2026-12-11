@@ -49,6 +49,8 @@ export interface Player {
 
 export interface Rotation {
   readonly subgrid: number;
+  // Number of quarter-turns (1-3), clockwise from the original orientation.
+  readonly turns?: 1 | 2 | 3 | 4;
   readonly direction: RotationDirection;
 }
 

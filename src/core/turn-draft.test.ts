@@ -54,11 +54,21 @@ describe("pickCell", () => {
 });
 
 describe("pickRotation and undoDraft", () => {
-  it("sets, replaces and clears the rotation", () => {
-    const chosen = pickRotation(EMPTY_DRAFT, cw4);
-    expect(chosen.rotation).toEqual(cw4);
-    expect(pickRotation(chosen, ccw4).rotation).toEqual(ccw4);
-    expect(pickRotation(chosen, cw4).rotation).toBeNull();
+  it("accumulates repeated clicks and combines opposite directions", () => {
+    const once = pickRotation(EMPTY_DRAFT, cw4);
+    expect(once.rotation).toEqual({ ...cw4, turns: 1 });
+
+    const twice = pickRotation(once, cw4);
+    expect(twice.rotation).toEqual({ ...cw4, turns: 2 });
+
+    const threeTimes = pickRotation(twice, cw4);
+    expect(threeTimes.rotation).toEqual({ ...ccw4, turns: 1 });
+
+    const fullTurn = pickRotation(threeTimes, cw4);
+    expect(fullTurn.rotation).toEqual({ ...cw4, turns: 4 });
+
+    const reversed = pickRotation(once, ccw4);
+    expect(reversed.rotation).toEqual({ ...cw4, turns: 4 });
   });
 
   it("undoes the rotation first, then the token", () => {

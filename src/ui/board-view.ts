@@ -19,6 +19,7 @@ export interface BoardProps {
   // where the pending token ends up in `preview`
   readonly pendingIndex: number | null;
   readonly rotation: Rotation | null;
+  readonly rotationAnimation: RotationDirection | null;
   readonly winning: ReadonlySet<number>;
   // step 1: empty cells can be picked
   readonly canPlace: boolean;
@@ -95,15 +96,15 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
 
   let lastRotation: Rotation | null = null;
 
-  const animateTurn = (next: Rotation | null): void => {
-    const target = next ?? lastRotation;
-    if (target && !prefersReducedMotion()) {
-      // the preview is already rotated, so start from the old orientation
-      const sign =
-        (next ? target.direction : opposite(target.direction)) === "cw"
-          ? -1
-          : 1;
-      subgrids[target.subgrid]?.element.animate(
+  const animateTurn = (
+    next: Rotation | null,
+    direction: RotationDirection | null,
+  ): void => {
+    // Animate each button click by exactly 90 degrees. Clearing the draft on
+    // confirm/undo never animates the board back.
+    if (next && direction && !prefersReducedMotion()) {
+      const sign = direction === "cw" ? -1 : 1;
+      subgrids[next.subgrid]?.element.animate(
         [
           { transform: `rotate(${90 * sign}deg)` },
           { transform: "rotate(0deg)" },
@@ -152,8 +153,12 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
         }
       });
 
-      if (!sameRotation(lastRotation, props.rotation))
-        animateTurn(props.rotation);
+      if (
+        props.rotationAnimation !== null ||
+        !sameRotation(lastRotation, props.rotation)
+      ) {
+        animateTurn(props.rotation, props.rotationAnimation);
+      }
     },
   };
 }
@@ -184,17 +189,14 @@ function rotateButton(
   return button;
 }
 
-function opposite(direction: RotationDirection): RotationDirection {
-  return direction === "cw" ? "ccw" : "cw";
-}
-
 function sameRotation(a: Rotation | null, b: Rotation | null): boolean {
   return (
     a === b ||
     (a !== null &&
       b !== null &&
       a.subgrid === b.subgrid &&
-      a.direction === b.direction)
+      a.direction === b.direction &&
+      (a.turns ?? 1) === (b.turns ?? 1))
   );
 }
 

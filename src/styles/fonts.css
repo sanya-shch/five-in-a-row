@@ -1,3 +1,2 @@
-/* Self-hosted variable fonts (no requests to third-party servers) */
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/rubik";
+/* Optional self-hosted fonts can be added here when their packages are installed. */
+/* The UI currently uses the system font stacks defined in tokens.css. */

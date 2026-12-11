@@ -13,9 +13,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function parseRotation(value: unknown): Rotation | null {
   if (!isRecord(value)) return null;
-  const { subgrid, direction } = value;
+  const { subgrid, direction, turns } = value;
   if (!isSubgridIndex(subgrid) || !isRotationDirection(direction)) return null;
-  return { subgrid, direction };
+  if (
+    turns !== undefined &&
+    (typeof turns !== "number" ||
+      !Number.isInteger(turns) ||
+      turns < 1 ||
+      turns > 4)
+  )
+    return null;
+  return {
+    subgrid,
+    direction,
+    ...(turns === undefined ? {} : { turns: turns as 1 | 2 | 3 | 4 }),
+  };
 }
 
 // Turns an untrusted message into a clean GameAction, dropping unknown fields.

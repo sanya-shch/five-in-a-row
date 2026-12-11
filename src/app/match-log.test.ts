@@ -42,7 +42,7 @@ describe("describeTransition", () => {
     const after = unwrap(applyAction(before, "p1", action));
     expect(describeTransition(before, after, "p1", action)).toEqual([
       "Player 1 placed Green at Subgrid 5 (Center)",
-      "Player 1 shifted Subgrid 5 (Center) counter-clockwise",
+      "Player 1 shifted Subgrid 5 (Center) 90° counter-clockwise",
     ]);
   });
 

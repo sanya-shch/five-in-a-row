@@ -79,8 +79,9 @@ function describeTurn(
   if (action.rotation && rotated) {
     const way =
       action.rotation.direction === "cw" ? "clockwise" : "counter-clockwise";
+    const degrees = (action.rotation.turns ?? 1) * 90;
     lines.push(
-      `${mover.name} shifted ${subgridLabel(action.rotation.subgrid)} ${way}`,
+      `${mover.name} shifted ${subgridLabel(action.rotation.subgrid)} ${degrees}° ${way}`,
     );
   }
 

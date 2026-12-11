@@ -313,7 +313,9 @@ function commitTurn(
   }
 
   if (rotation !== undefined) {
-    board = rotateSubgrid(board, rotation.subgrid, rotation.direction);
+    for (let turn = 0; turn < (rotation.turns ?? 1); turn++) {
+      board = rotateSubgrid(board, rotation.subgrid, rotation.direction);
+    }
   } else if (!isRotationOptional(state.rules, board)) {
     return reject("rotation-required", "A subgrid must be rotated");
   }
@@ -345,7 +347,12 @@ export function isRotationOptional(rules: GameRules, board: Board): boolean {
 // Runtime check: a rotation may come from the network despite its static type.
 function isValidRotation(rotation: Rotation): boolean {
   return (
-    isSubgridIndex(rotation.subgrid) && isRotationDirection(rotation.direction)
+    isSubgridIndex(rotation.subgrid) &&
+    isRotationDirection(rotation.direction) &&
+    (rotation.turns === undefined ||
+      (Number.isInteger(rotation.turns) &&
+        rotation.turns >= 1 &&
+        rotation.turns <= 4))
   );
 }
 

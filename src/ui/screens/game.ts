@@ -38,6 +38,7 @@ export function mountGame(
 ): Unmount {
   const scope = createScope();
   let draft: TurnDraft = EMPTY_DRAFT;
+  let rotationAnimation: "cw" | "ccw" | null = null;
   let message = "";
 
   const board = createBoardView({
@@ -47,6 +48,7 @@ export function mountGame(
       render();
     },
     onRotate: (rotation) => {
+      rotationAnimation = rotation.direction;
       draft = pickRotation(draft, rotation);
       message = "";
       render();
@@ -258,10 +260,12 @@ export function mountGame(
       preview: isMine ? previewBoard(state, draft) : state.board,
       pendingIndex: isMine ? draftTokenIndex(draft) : null,
       rotation: isMine ? draft.rotation : null,
+      rotationAnimation: isMine ? rotationAnimation : null,
       winning,
       canPlace: isMine,
       canRotate: isMine && draft.cell !== null,
     });
+    rotationAnimation = null;
 
     const { offlineIds } = session.view.get();
     renderStep(state, mover, isMine, offlineIds);

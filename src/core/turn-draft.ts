@@ -18,10 +18,6 @@ export interface TurnDraft {
 
 export const EMPTY_DRAFT: TurnDraft = { cell: null, rotation: null };
 
-function sameRotation(a: Rotation | null, b: Rotation): boolean {
-  return a?.subgrid === b.subgrid && a.direction === b.direction;
-}
-
 // Picking the chosen cell again takes the token back; occupied cells are
 // ignored.
 export function pickCell(
@@ -34,11 +30,36 @@ export function pickCell(
   return { ...draft, cell: draft.cell === cell ? null : cell };
 }
 
-// Picking the chosen rotation again clears it, which means "do not rotate".
+// Every click adds another quarter-turn; opposite clicks cancel each other.
 export function pickRotation(draft: TurnDraft, rotation: Rotation): TurnDraft {
+  const current = draft.rotation;
+  if (current?.subgrid !== rotation.subgrid) {
+    return { ...draft, rotation: { ...rotation, turns: 1 } };
+  }
+
+  const currentSigned =
+    (current.direction === "cw" ? 1 : -1) * (current.turns ?? 1);
+  const nextSigned = currentSigned + (rotation.direction === "cw" ? 1 : -1);
+  const normalized = ((nextSigned % 4) + 4) % 4;
+  // Keep four turns as an explicit full revolution so each click remains
+  // represented and can be animated, even though the final board is unchanged.
+  const signed =
+    normalized === 0
+      ? nextSigned < 0
+        ? -4
+        : 4
+      : normalized === 3
+        ? -1
+        : normalized;
+  const direction = signed < 0 ? "ccw" : "cw";
+  const turns = Math.abs(signed);
   return {
     ...draft,
-    rotation: sameRotation(draft.rotation, rotation) ? null : rotation,
+    rotation: {
+      subgrid: rotation.subgrid,
+      direction,
+      turns: turns as 1 | 2 | 3 | 4,
+    },
   };
 }
 
@@ -55,19 +76,30 @@ export function previewBoard(state: GameState, draft: TurnDraft): Board {
   if (!isCellEmpty(state.board, draft.cell)) return state.board;
 
   const placed = placeToken(state.board, draft.cell, mover.color);
-  return draft.rotation === null
-    ? placed
-    : rotateSubgrid(placed, draft.rotation.subgrid, draft.rotation.direction);
+  if (draft.rotation === null) return placed;
+  let rotated = placed;
+  for (let turn = 0; turn < (draft.rotation.turns ?? 1); turn++) {
+    rotated = rotateSubgrid(
+      rotated,
+      draft.rotation.subgrid,
+      draft.rotation.direction,
+    );
+  }
+  return rotated;
 }
 
 // Where the picked token ends up once the chosen rotation is applied.
 export function draftTokenIndex(draft: TurnDraft): number | null {
   if (draft.cell === null || draft.rotation === null) return draft.cell;
-  return rotateCellIndex(
-    draft.cell,
-    draft.rotation.subgrid,
-    draft.rotation.direction,
-  );
+  let index = draft.cell;
+  for (let turn = 0; turn < (draft.rotation.turns ?? 1); turn++) {
+    index = rotateCellIndex(
+      index,
+      draft.rotation.subgrid,
+      draft.rotation.direction,
+    );
+  }
+  return index;
 }
 
 // Whether the rotation step may be skipped, for the "you can skip" hint. Before
