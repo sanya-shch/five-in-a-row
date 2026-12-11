@@ -22,7 +22,7 @@ const CELL_BY_SYMBOL = new Map<string, Cell>([
 
 // Whitespace is ignored, so rows can be laid out freely.
 export function boardFromAscii(text: string): Board {
-  const symbols = [...text.replace(/\s+/g, "")];
+  const symbols = Array.from(text.replace(/\s+/g, ""));
   if (symbols.length !== CELL_COUNT) {
     throw new RangeError(`Expected ${CELL_COUNT} cells, got ${symbols.length}`);
   }

@@ -143,11 +143,11 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
           button.hidden = !props.canRotate;
           button.classList.toggle(
             "rotate-btn--on",
-            chosen && props.rotation?.direction === direction,
+            chosen && props.rotation.direction === direction,
           );
           button.setAttribute(
             "aria-pressed",
-            String(chosen && props.rotation?.direction === direction),
+            String(chosen && props.rotation.direction === direction),
           );
         }
       });

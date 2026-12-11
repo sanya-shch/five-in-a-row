@@ -115,7 +115,10 @@ describe("claimRoom", () => {
     await drive(net, clock);
 
     const outcome = await pending;
-    expect(outcome.ok === false && outcome.error.code).toBe("no-free-code");
+    expect(outcome).toMatchObject({
+      ok: false,
+      error: { code: "no-free-code" },
+    });
   });
 
   it("is not fooled by unrelated chatter in the room", async () => {

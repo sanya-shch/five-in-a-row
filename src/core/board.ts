@@ -41,13 +41,13 @@ export function isBoard(value: unknown): value is Board {
 
 function assertCellIndex(index: number): void {
   if (!isCellIndex(index)) {
-    throw new RangeError(`Cell index out of range: ${index}`);
+    throw new RangeError(`Cell index out of range: ${String(index)}`);
   }
 }
 
 function assertSubgridIndex(index: number): void {
   if (!isSubgridIndex(index)) {
-    throw new RangeError(`Subgrid index out of range: ${index}`);
+    throw new RangeError(`Subgrid index out of range: ${String(index)}`);
   }
 }
 

@@ -60,9 +60,13 @@ export function createFakeTrystero(
         },
       }),
       onPeerJoin: (handler) =>
-        transport.onPeerJoin((peer) => handler({ peerId: peer })),
+        transport.onPeerJoin((peer) => {
+          handler({ peerId: peer });
+        }),
       onPeerLeave: (handler) =>
-        transport.onPeerLeave((peer) => handler({ peerId: peer })),
+        transport.onPeerLeave((peer) => {
+          handler({ peerId: peer });
+        }),
       onError: () => () => undefined,
       getPeers: () =>
         Object.fromEntries(transport.peers().map((peer) => [peer, {}])),

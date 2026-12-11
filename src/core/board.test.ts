@@ -169,7 +169,7 @@ describe("rotateSubgrid", () => {
     let board = createEmptyBoard();
 
     rows.forEach((line, row) => {
-      [...line].forEach((symbol, col) => {
+      Array.from(line).forEach((symbol, col) => {
         const color = symbols[symbol];
         if (color) {
           const index = toIndex(baseRow + row, baseCol + col);

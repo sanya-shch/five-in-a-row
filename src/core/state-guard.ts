@@ -35,7 +35,7 @@ function isPlayer(value: unknown): value is Player {
     isPlayerId(value["id"]) &&
     typeof value["name"] === "string" &&
     // names are normalized to MAX_NAME_LENGTH code points on join
-    [...value["name"]].length <= MAX_NAME_LENGTH &&
+    Array.from(value["name"]).length <= MAX_NAME_LENGTH &&
     isPlayerColor(value["color"])
   );
 }

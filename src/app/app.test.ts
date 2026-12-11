@@ -131,7 +131,10 @@ describe("creating and joining online rooms", () => {
     const pending = app.joinOnlineRoom("ZZZZ", "Bo", "blue");
     await w.drive(25_000, 25);
     const outcome = await pending;
-    expect(outcome.ok === false && outcome.error.code).toBe("room-not-found");
+    expect(outcome).toMatchObject({
+      ok: false,
+      error: { code: "room-not-found" },
+    });
     expect(app.session.get()).toBeNull();
     expect(deps.guestStore.load()).toBeNull();
   });
@@ -139,7 +142,10 @@ describe("creating and joining online rooms", () => {
   it("rejects something that is not a room code at once", async () => {
     const w = setup();
     const outcome = await w.browser().app.joinOnlineRoom("!!", "Bo", "blue");
-    expect(outcome.ok === false && outcome.error.code).toBe("room-not-found");
+    expect(outcome).toMatchObject({
+      ok: false,
+      error: { code: "room-not-found" },
+    });
   });
 
   it("shows why a join was refused and saves no seat", async () => {
@@ -155,7 +161,10 @@ describe("creating and joining online rooms", () => {
     );
     await w.drive(0);
     const outcome = await pending;
-    expect(outcome.ok === false && outcome.error.code).toBe("color-taken");
+    expect(outcome).toMatchObject({
+      ok: false,
+      error: { code: "color-taken" },
+    });
     expect(guest.deps.guestStore.load()).toBeNull();
   });
 

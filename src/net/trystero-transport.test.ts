@@ -66,7 +66,9 @@ describe("Trystero transport adapter", () => {
     const net = createMemoryNetwork();
     const a = tab(net, "a");
     net.flush();
-    expect(() => a.transport.send("ghost", "hello")).not.toThrow();
+    expect(() => {
+      a.transport.send("ghost", "hello");
+    }).not.toThrow();
     // the fake rejects such a send; the adapter must not leak the rejection
     await Promise.resolve();
     net.flush();
@@ -107,8 +109,12 @@ describe("Trystero transport adapter", () => {
     b.transport.send("a", "late");
     net.flush();
     expect(aLog).toEqual([]);
-    expect(() => a.transport.broadcast("nope")).not.toThrow();
-    expect(() => a.transport.close()).not.toThrow();
+    expect(() => {
+      a.transport.broadcast("nope");
+    }).not.toThrow();
+    expect(() => {
+      a.transport.close();
+    }).not.toThrow();
   });
 
   it("passes TURN servers and the app id to the library, with throwaway identity", () => {
@@ -162,7 +168,9 @@ describe("Trystero transport adapter", () => {
     const transport = make(ROOM);
     expect(problems).toHaveLength(1);
     expect(transport.peers()).toEqual([]);
-    expect(() => transport.broadcast("x")).not.toThrow();
+    expect(() => {
+      transport.broadcast("x");
+    }).not.toThrow();
   });
 
   it("waits for a slow leave before joining the same room again", async () => {

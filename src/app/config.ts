@@ -44,7 +44,12 @@ export function readConfig(input: {
 
   return {
     // development gets its own namespace so it never meets real players
-    appId: configured || (dev ? "five-in-a-row-dev" : "five-in-a-row"),
+    appId:
+      configured !== undefined && configured.length > 0
+        ? configured
+        : dev
+          ? "five-in-a-row-dev"
+          : "five-in-a-row",
     turnServers: parseIceServers(
       env["VITE_TURN_URLS"],
       env["VITE_TURN_USERNAME"],

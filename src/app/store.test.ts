@@ -40,7 +40,7 @@ describe("createStore", () => {
   it("lets a listener unsubscribe another while being notified", () => {
     const store = createStore(0);
     const calls: string[] = [];
-    let stopSecond = () => {};
+    let stopSecond: () => void = () => undefined;
     store.subscribe(() => {
       calls.push("first");
       stopSecond();

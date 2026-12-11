@@ -143,7 +143,7 @@ export function isPlayerId(value: unknown): value is string {
 // Trims, collapses spaces and rejects control or invisible characters.
 export function normalizeName(raw: string): string | null {
   const name = raw.trim().replace(/\s+/g, " ");
-  const length = [...name].length;
+  const length = Array.from(name).length;
   if (length === 0 || length > MAX_NAME_LENGTH) return null;
   return /\p{C}/u.test(name) ? null : name;
 }

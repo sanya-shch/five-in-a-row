@@ -61,7 +61,9 @@ describe("isGameState", () => {
       ["short board", (s) => (s["board"] = [null])],
       [
         "foreign color on board",
-        (s) => (s["board"] = new Array(81).fill("pink")),
+        (s) => {
+          s["board"] = new Array<unknown>(81).fill("pink");
+        },
       ],
       ["no players", (s) => (s["players"] = [])],
       [
@@ -98,11 +100,23 @@ describe("isGameState", () => {
     const players = base["players"] as { id: string; color: string }[];
 
     const sameId = structuredClone(base);
-    (sameId["players"] as { id: string }[])[1]!.id = players[0]!.id;
+    const sameIdPlayers = sameId["players"] as { id: string }[];
+    const sameIdFirst = sameIdPlayers[0];
+    const sameIdSecond = sameIdPlayers[1];
+    if (!sameIdFirst || !sameIdSecond || !players[0]) {
+      throw new Error("Expected two players in the fixture");
+    }
+    sameIdSecond.id = players[0].id;
     expect(isGameState(sameId)).toBe(false);
 
     const sameColor = structuredClone(base);
-    (sameColor["players"] as { color: string }[])[1]!.color = players[0]!.color;
+    const sameColorPlayers = sameColor["players"] as { color: string }[];
+    const sameColorFirst = sameColorPlayers[0];
+    const sameColorSecond = sameColorPlayers[1];
+    if (!sameColorFirst || !sameColorSecond) {
+      throw new Error("Expected two players in the fixture");
+    }
+    sameColorSecond.color = players[0].color;
     expect(isGameState(sameColor)).toBe(false);
   });
 
@@ -125,9 +139,10 @@ describe("isGameState", () => {
         }),
       ),
     );
-    (won["outcome"] as { lines: { cells: number[] }[] }).lines[0]!.cells = [
-      0, 99,
-    ];
+    const outcome = won["outcome"] as { lines: { cells: number[] }[] };
+    const firstLine = outcome.lines[0];
+    if (!firstLine) throw new Error("Expected a winning line in the fixture");
+    firstLine.cells = [0, 99];
     expect(isGameState(won)).toBe(false);
   });
 

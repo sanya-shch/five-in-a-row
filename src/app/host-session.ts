@@ -68,11 +68,7 @@ export function createHostSession(
 
   if (options.restore) {
     const saved = parsePersistedRoom(options.restore);
-    if (
-      !saved ||
-      saved.roomCode !== roomCode ||
-      saved.state.hostId !== host.playerId
-    ) {
+    if (saved?.roomCode !== roomCode || saved.state.hostId !== host.playerId) {
       return failure("invalid-id", "The saved room does not match this host");
     }
     initial = saved.state;

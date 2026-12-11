@@ -49,7 +49,10 @@ for (const mode of MODES) {
       await w.join("bo", "blue");
 
       const taken = await w.tryJoin("cy", "blue");
-      expect(taken.ok === false && taken.error.code).toBe("color-taken");
+      expect(taken).toMatchObject({
+        ok: false,
+        error: { code: "color-taken" },
+      });
     });
 
     it("refuses a join when the room is full", async () => {
@@ -60,7 +63,10 @@ for (const mode of MODES) {
       await w.join("c", "yellow");
 
       const late = await w.tryJoin("d", "blue");
-      expect(late.ok === false && late.error.code).toBe("room-full");
+      expect(late).toMatchObject({
+        ok: false,
+        error: { code: "room-full" },
+      });
     });
 
     it("refuses a join once the game started", async () => {
@@ -71,7 +77,10 @@ for (const mode of MODES) {
       w.run();
 
       const late = await w.tryJoin("cy", "red");
-      expect(late.ok === false && late.error.code).toBe("wrong-phase");
+      expect(late).toMatchObject({
+        ok: false,
+        error: { code: "wrong-phase" },
+      });
     });
 
     it("gives up when nobody hosts the room", async () => {
@@ -79,7 +88,10 @@ for (const mode of MODES) {
       const pending = w.tryJoin("bo", "blue");
       w.run(21_000);
       const outcome = await pending;
-      expect(outcome.ok === false && outcome.error.code).toBe("room-not-found");
+      expect(outcome).toMatchObject({
+        ok: false,
+        error: { code: "room-not-found" },
+      });
     });
 
     it("refuses a host running another protocol version", async () => {
@@ -92,12 +104,13 @@ for (const mode of MODES) {
         );
       });
       const outcome = await w.tryJoin("bo", "blue");
-      expect(outcome.ok === false && outcome.error.code).toBe(
-        "version-mismatch",
-      );
+      expect(outcome).toMatchObject({
+        ok: false,
+        error: { code: "version-mismatch" },
+      });
     });
 
-    it("tells a guest with another protocol version, from the host side", async () => {
+    it("tells a guest with another protocol version, from the host side", () => {
       const w = createWorld(TIMING, mode);
       w.startHost();
       const raw = w.rawPeer("old-client");
@@ -155,7 +168,7 @@ for (const mode of MODES) {
       expect(w.net.pending).toBe(0);
     });
 
-    it("lets the host's rules win when a guest bypasses its own checks", async () => {
+    it("lets the host's rules win when a guest bypasses its own checks", () => {
       const w = createWorld(TIMING, mode);
       const host = w.startHost();
       const raw = w.rawPeer("cheater");
@@ -188,14 +201,12 @@ for (const mode of MODES) {
       w.run();
 
       expect(
-        raw.received
-          .filter((m) => m.t === "error")
-          .map((m) => m.t === "error" && m.code),
+        raw.received.filter((m) => m.t === "error").map((m) => m.code),
       ).toEqual(["not-host", "not-host"]);
       expect(host.view.get().state.phase).toBe(before.phase);
     });
 
-    it("ignores actions from a connection that never joined", async () => {
+    it("ignores actions from a connection that never joined", () => {
       const w = createWorld(TIMING, mode);
       const host = w.startHost();
       const raw = w.rawPeer("stranger");
@@ -213,7 +224,7 @@ for (const mode of MODES) {
       expect(host.view.get().state).toBe(before);
     });
 
-    it("survives garbage on the wire", async () => {
+    it("survives garbage on the wire", () => {
       const w = createWorld(TIMING, mode);
       const host = w.startHost();
       const raw = w.rawPeer("noise");
@@ -301,7 +312,7 @@ for (const mode of MODES) {
     const send = (message: Parameters<typeof encode>[0]) => {
       raw.transport.send("peer-bo", encode(message));
     };
-    const welcome = (seq: number) =>
+    const welcome = (seq: number): void => {
       send({
         t: "welcome",
         v: PROTOCOL_VERSION,
@@ -311,8 +322,10 @@ for (const mode of MODES) {
         offline: [],
         log: [],
       });
-    const sync = (seq: number, state: typeof lobbyState) =>
+    };
+    const sync = (seq: number, state: typeof lobbyState): void => {
       send({ t: "sync", seq, state, offline: [], entries: [], replace: false });
+    };
     return { raw, lobbyState, startedState, send, welcome, sync };
   }
 
@@ -354,12 +367,17 @@ for (const mode of MODES) {
       const w = createWorld(TIMING, mode);
       const fake = fakeHost(w);
       // never announces, just pushes a welcome at whoever shows up
-      fake.raw.transport.onPeerJoin(() => fake.welcome(1));
+      fake.raw.transport.onPeerJoin(() => {
+        fake.welcome(1);
+      });
 
       const pending = w.tryJoin("bo", "blue");
       w.run(21_000);
       const outcome = await pending;
-      expect(outcome.ok === false && outcome.error.code).toBe("room-not-found");
+      expect(outcome).toMatchObject({
+        ok: false,
+        error: { code: "room-not-found" },
+      });
     });
   });
 
@@ -399,7 +417,10 @@ for (const mode of MODES) {
       expect(bo.status.get()).toEqual({ kind: "closed", reason: "banned" });
 
       const retry = await w.tryJoin("bo", "blue", "peer-bo-again");
-      expect(retry.ok === false && retry.error.code).toBe("banned");
+      expect(retry).toMatchObject({
+        ok: false,
+        error: { code: "banned" },
+      });
     });
 
     it("tells guests when the host closes the room", async () => {

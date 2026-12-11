@@ -12,7 +12,7 @@ const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("Missing #app mount point");
 
 const config = readConfig({
-  env: import.meta.env as Record<string, string | undefined>,
+  env: import.meta.env,
   dev: import.meta.env.DEV,
   search: window.location.search,
 });

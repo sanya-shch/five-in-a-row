@@ -18,7 +18,11 @@ function fakeHost(hash = "") {
     addEventListener: (_type, listener) => listeners.add(listener),
     removeEventListener: (_type, listener) => listeners.delete(listener),
   };
-  const fireHashChange = () => listeners.forEach((listener) => listener());
+  const fireHashChange = (): void => {
+    listeners.forEach((listener) => {
+      listener();
+    });
+  };
   return { host, replaced, listeners, fireHashChange };
 }
 

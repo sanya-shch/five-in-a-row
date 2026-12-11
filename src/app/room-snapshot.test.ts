@@ -102,8 +102,12 @@ describe("storage room store", () => {
       },
     };
     const store = createStorageRoomStore(broken, "k");
-    expect(() => store.save(room)).not.toThrow();
-    expect(() => store.clear()).not.toThrow();
+    expect(() => {
+      store.save(room);
+    }).not.toThrow();
+    expect(() => {
+      store.clear();
+    }).not.toThrow();
     expect(store.load()).toBeNull();
   });
 });
