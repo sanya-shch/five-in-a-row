@@ -77,3 +77,54 @@ export function setText(node: Node, text: string): void {
 export function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
+/** Implements the expected arrow-key and roving-tabindex behavior for ARIA radio groups. */
+export function setupRadioGroup(
+  group: HTMLElement,
+  radios: HTMLButtonElement[],
+  getSelected: () => string,
+): void {
+  const syncTabStops = (): void => {
+    const selected = radios.find(
+      (radio) => radio.dataset["value"] === getSelected() && !radio.disabled,
+    );
+    const fallback = radios.find((radio) => !radio.disabled);
+    for (const radio of radios) {
+      radio.tabIndex = radio === (selected ?? fallback) ? 0 : -1;
+    }
+  };
+
+  group.addEventListener("keydown", (event: KeyboardEvent) => {
+    const keys = [
+      "ArrowRight",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowUp",
+      "Home",
+      "End",
+    ];
+    if (!keys.includes(event.key)) return;
+
+    const available = radios.filter((radio) => !radio.disabled);
+    if (available.length === 0) return;
+
+    const current = available.indexOf(
+      document.activeElement as HTMLButtonElement,
+    );
+    let next = current < 0 ? 0 : current;
+    if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = available.length - 1;
+    else if (event.key === "ArrowRight" || event.key === "ArrowDown")
+      next = (next + 1) % available.length;
+    else next = (next - 1 + available.length) % available.length;
+
+    event.preventDefault();
+    const radio = available[next];
+    if (!radio) return;
+    radio.click();
+    radio.focus();
+    syncTabStops();
+  });
+
+  syncTabStops();
+}

@@ -8,6 +8,11 @@ The project is being rewritten as a framework-free TypeScript app that runs
 entirely in the browser and is hosted on GitHub Pages. There is no backend:
 players will be connected peer to peer over WebRTC.
 
+![main](assets/main.png)
+![game-setup](assets/game-setup.png)
+![room-host-panel](assets/room-host-panel.png)
+![game](assets/game.png)
+
 ## Development
 
 Requires Node 22 or newer.

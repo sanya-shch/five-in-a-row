@@ -53,7 +53,11 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
   const subgrids: SubgridParts[] = [];
   const root = el("div", {
     class: "board",
-    attrs: { role: "group", "aria-label": "Game board" },
+    attrs: {
+      role: "group",
+      "aria-label":
+        "Game board. Use arrow keys to move between available cells.",
+    },
   });
 
   for (let subgrid = 0; subgrid < SUBGRID_COUNT; subgrid++) {
@@ -95,6 +99,44 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
   }
 
   let lastRotation: Rotation | null = null;
+  let activeCellIndex = 0;
+
+  // Treat the board as one keyboard stop; arrow keys move between cells.
+  root.addEventListener("keydown", (event: KeyboardEvent) => {
+    const target = event.target;
+    if (
+      !(target instanceof HTMLButtonElement) ||
+      !target.classList.contains("cell")
+    )
+      return;
+    const offsets: Record<string, readonly [number, number]> = {
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+    };
+    const offset = offsets[event.key];
+    if (!offset) return;
+
+    const current = Number(target.dataset["index"]);
+    let row = Math.floor(current / BOARD_SIZE) + offset[0];
+    let col = (current % BOARD_SIZE) + offset[1];
+    while (row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE) {
+      const nextIndex = row * BOARD_SIZE + col;
+      const nextCell = cells[nextIndex];
+      if (nextCell && !nextCell.disabled) {
+        event.preventDefault();
+        activeCellIndex = nextIndex;
+        cells.forEach((cell, index) => {
+          cell.tabIndex = index === activeCellIndex ? 0 : -1;
+        });
+        nextCell.focus();
+        return;
+      }
+      row += offset[0];
+      col += offset[1];
+    }
+  });
 
   const animateTurn = (
     next: Rotation | null,
@@ -132,6 +174,13 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
         cell.disabled = !(props.canPlace && isEmpty);
         cell.setAttribute("aria-label", describeCell(index, color, isPending));
       }
+
+      if (cells[activeCellIndex]?.disabled) {
+        activeCellIndex = cells.findIndex((cell) => !cell.disabled);
+      }
+      cells.forEach((cell, index) => {
+        cell.tabIndex = index === activeCellIndex && !cell.disabled ? 0 : -1;
+      });
 
       subgrids.forEach((parts, subgrid) => {
         const chosen = props.rotation?.subgrid === subgrid;

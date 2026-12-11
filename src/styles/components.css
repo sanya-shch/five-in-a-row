@@ -10,8 +10,9 @@
   border-radius: var(--radius-md);
   font-weight: 700;
   transition:
-    transform 0.12s ease,
-    filter 0.12s ease;
+    transform 0.14s ease,
+    filter 0.14s ease,
+    box-shadow 0.14s ease;
 }
 
 .btn:hover:not(:disabled) {
@@ -20,18 +21,28 @@
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
+  box-shadow: none;
+}
+
+.btn:focus-visible,
+.link-btn:focus-visible,
+.pill-btn:focus-visible,
+.color-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
 }
 
 .btn--primary {
-  background: #10b981;
-  color: #04382a;
-  box-shadow: 0 6px 16px rgb(16 185 129 / 0.3);
+  background: #0e9f6e;
+  color: #fff;
+  box-shadow: 0 5px 12px rgb(14 159 110 / 0.2);
 }
 
 .btn--blue {
-  background: #3b82f6;
+  background: #3979e8;
   color: #fff;
+  box-shadow: 0 5px 12px rgb(57 121 232 / 0.16);
 }
 
 .btn--dark {
@@ -117,13 +128,22 @@
 
 .input {
   width: 100%;
-  min-height: 56px;
-  padding: 0 18px;
+  min-height: 54px;
+  padding: 0 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 550;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.input:focus {
+  border-color: #54b995;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(14 159 110 / 0.12);
 }
 
 .input--code {
@@ -151,6 +171,10 @@
   flex: 1;
   height: 1px;
   background: var(--line);
+}
+
+#player-name {
+  margin-bottom: 8px;
 }
 
 /* ---------- marbles, chips ---------- */
@@ -379,4 +403,94 @@
   justify-content: flex-end;
   gap: 12px;
   margin-top: 24px;
+}
+
+/* Refined form surfaces and tactile controls */
+.card--form {
+  border: 1px solid #e6eeea;
+  border-radius: 22px;
+  box-shadow: 0 18px 48px rgb(22 45 57 / 0.075);
+}
+
+.card__title {
+  letter-spacing: -0.045em;
+}
+
+.card__subtitle {
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.btn--primary:hover:not(:disabled) {
+  box-shadow: 0 8px 18px rgb(14 159 110 / 0.25);
+}
+
+.btn--outline {
+  border-color: #cbd7d1;
+}
+
+.color-chip__disc {
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.color-chip:hover:not(:disabled) .color-chip__disc {
+  transform: translateY(-2px);
+}
+
+.color-chip--selected .color-chip__disc {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--c-base),
+    0 5px 12px color-mix(in srgb, var(--c-base) 22%, transparent);
+}
+
+/* WCAG contrast: muted copy and placeholders remain readable on white surfaces. */
+.field__label,
+.field__error,
+.input::placeholder {
+  color: #586b78;
+}
+
+/* Primary action text needs a 4.5:1 contrast ratio at normal text sizes. */
+.btn--primary {
+  background: #087f5b;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: #066b4d;
+}
+
+/* Hover is a pointer enhancement, never the only indication of interactivity. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+
+  .link-btn:hover,
+  .pill-btn:hover {
+    text-decoration: underline;
+  }
+
+  .color-chip:hover:not(:disabled) .color-chip__disc {
+    transform: translateY(-2px);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .btn:hover:not(:disabled),
+  .link-btn:hover,
+  .pill-btn:hover,
+  .color-chip:hover:not(:disabled) .color-chip__disc {
+    filter: none;
+    transform: none;
+    text-decoration: none;
+  }
+
+  .btn:active:not(:disabled),
+  .rotate-btn:active:not(:disabled),
+  .color-chip:active:not(:disabled) .color-chip__disc {
+    transform: scale(0.97);
+  }
 }

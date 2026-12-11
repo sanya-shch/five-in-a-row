@@ -65,3 +65,24 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Accessibility defaults: keep visible focus and avoid browser text scaling issues. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button,
+input {
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

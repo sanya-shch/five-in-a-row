@@ -12,7 +12,7 @@ import type { GameState, Player } from "../../core/game-types";
 import { PLAYER_COLORS } from "../../core/types";
 import type { PlayerColor } from "../../core/types";
 import { confirmDialog } from "../dialog";
-import { createScope, el, setText } from "../dom";
+import { createScope, el, setText, setupRadioGroup } from "../dom";
 import type { Unmount } from "../dom";
 import { icon } from "../icons";
 import { marble } from "../marble";
@@ -287,6 +287,7 @@ function createAddForm(session: Session): {
           type: "button",
           role: "radio",
           "data-color": value,
+          "data-value": value,
           "aria-label": colorLabel(value),
         },
         on: {
@@ -299,11 +300,24 @@ function createAddForm(session: Session): {
       el("span", { class: "color-chip__disc" }, icon("check", 18)),
     ),
   );
+  const colorGroup = el(
+    "div",
+    {
+      class: "color-chips color-chips--inline",
+      attrs: { role: "radiogroup", "aria-label": "Color" },
+    },
+    ...chips,
+  );
+  setupRadioGroup(colorGroup, chips, () => color ?? "");
+
   const paint = (): void => {
+    const fallback = chips.find((chip) => !chip.disabled);
     for (const chip of chips) {
       const selected = chip.dataset["color"] === color;
       chip.classList.toggle("color-chip--selected", selected);
       chip.setAttribute("aria-checked", String(selected));
+      chip.tabIndex =
+        selected || (color === null && chip === fallback) ? 0 : -1;
     }
   };
 
@@ -337,19 +351,7 @@ function createAddForm(session: Session): {
       },
     },
     el("p", { class: "field__label", text: "ADD A PLAYER ON THIS DEVICE" }),
-    el(
-      "div",
-      { class: "add-form__row" },
-      name,
-      el(
-        "div",
-        {
-          class: "color-chips color-chips--inline",
-          attrs: { role: "radiogroup", "aria-label": "Color" },
-        },
-        ...chips,
-      ),
-    ),
+    el("div", { class: "add-form__row" }, name, colorGroup),
     el("button", {
       class: "btn btn--primary",
       text: "Add Player",

@@ -4,7 +4,7 @@ import { describeNetError } from "../../app/messages";
 import { MAX_NAME_LENGTH, normalizeName } from "../../core/game-types";
 import { PLAYER_COLORS } from "../../core/types";
 import type { PlayerColor } from "../../core/types";
-import { createScope, el } from "../dom";
+import { createScope, el, setupRadioGroup } from "../dom";
 import type { Unmount } from "../dom";
 import { icon } from "../icons";
 
@@ -48,6 +48,7 @@ export function mountJoin(
           type: "button",
           role: "radio",
           "data-color": value,
+          "data-value": value,
           "aria-label": colorLabel(value),
         },
         on: {
@@ -74,7 +75,12 @@ export function mountJoin(
     el("button", {
       class: "segmented__option",
       text: value === "online" ? "Online with friends" : "On this device",
-      attrs: { type: "button", role: "radio", "data-mode": value },
+      attrs: {
+        type: "button",
+        role: "radio",
+        "data-mode": value,
+        "data-value": value,
+      },
       on: {
         click: () => {
           mode = value;
@@ -84,15 +90,36 @@ export function mountJoin(
     }),
   );
 
+  const colorGroup = el(
+    "div",
+    {
+      class: "color-chips",
+      attrs: { role: "radiogroup", "aria-labelledby": "color-label" },
+    },
+    ...chips,
+  );
+  const modeGroup = el(
+    "div",
+    {
+      class: "segmented",
+      attrs: { role: "radiogroup", "aria-label": "Where to play" },
+    },
+    ...modeButtons,
+  );
+  setupRadioGroup(colorGroup, chips, () => color);
+  setupRadioGroup(modeGroup, modeButtons, () => mode);
+
   const paint = (): void => {
     for (const chip of chips) {
       const selected = chip.dataset["color"] === color;
       chip.setAttribute("aria-checked", String(selected));
+      chip.tabIndex = selected ? 0 : -1;
       chip.classList.toggle("color-chip--selected", selected);
     }
     for (const button of modeButtons) {
       const selected = button.dataset["mode"] === mode;
       button.setAttribute("aria-checked", String(selected));
+      button.tabIndex = selected ? 0 : -1;
       button.classList.toggle("segmented__option--selected", selected);
     }
     modeHint.textContent =
@@ -188,15 +215,7 @@ export function mountJoin(
         class: "card__subtitle",
         text: "Set up your profile to enter the game lobby",
       }),
-      code === null &&
-        el(
-          "div",
-          {
-            class: "segmented",
-            attrs: { role: "radiogroup", "aria-label": "Where to play" },
-          },
-          ...modeButtons,
-        ),
+      code === null && modeGroup,
       code === null && modeHint,
       el("label", {
         class: "field__label",
@@ -209,14 +228,7 @@ export function mountJoin(
         text: "CHOOSE YOUR COLOR TOKEN",
         attrs: { id: "color-label" },
       }),
-      el(
-        "div",
-        {
-          class: "color-chips",
-          attrs: { role: "radiogroup", "aria-labelledby": "color-label" },
-        },
-        ...chips,
-      ),
+      colorGroup,
       submit,
       error,
     ),
