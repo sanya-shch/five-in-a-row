@@ -64,7 +64,10 @@ function setup() {
   return { net, clock, browser, drive, created, mustHaveSession };
 }
 
-async function hostRoom(w: ReturnType<typeof setup>, app: App): Promise<Session> {
+async function hostRoom(
+  w: ReturnType<typeof setup>,
+  app: App,
+): Promise<Session> {
   const pending = app.createOnlineRoom("Hana", "green");
   await w.drive(4000);
   const outcome = await pending;
@@ -96,7 +99,10 @@ describe("creating and joining online rooms", () => {
     expect(session.roomCode).toMatch(/^[A-Z2-9]{4}$/);
     expect(app.session.get()).toBe(session);
     expect(deps.hostStore.load()?.roomCode).toBe(session.roomCode);
-    expect(app.savedRoom()).toEqual({ kind: "host", roomCode: session.roomCode });
+    expect(app.savedRoom()).toEqual({
+      kind: "host",
+      roomCode: session.roomCode,
+    });
   });
 
   it("lets a second browser join with the code, in any letter case", async () => {
@@ -105,8 +111,15 @@ describe("creating and joining online rooms", () => {
     const guest = w.browser();
     const hosted = await hostRoom(w, host.app);
 
-    const joined = await joinRoom(w, guest.app, (hosted.roomCode ?? "").toLowerCase());
-    expect(joined.view.get().state.players.map((p) => p.name)).toEqual(["Hana", "Bo"]);
+    const joined = await joinRoom(
+      w,
+      guest.app,
+      (hosted.roomCode ?? "").toLowerCase(),
+    );
+    expect(joined.view.get().state.players.map((p) => p.name)).toEqual([
+      "Hana",
+      "Bo",
+    ]);
     expect(hosted.view.get().state.players).toHaveLength(2);
     expect(guest.deps.guestStore.load()?.roomCode).toBe(hosted.roomCode);
     expect(guest.app.savedRoom()?.kind).toBe("guest");
@@ -135,7 +148,11 @@ describe("creating and joining online rooms", () => {
     const guest = w.browser();
     const hosted = await hostRoom(w, host.app);
 
-    const pending = guest.app.joinOnlineRoom(hosted.roomCode ?? "", "Bo", "green");
+    const pending = guest.app.joinOnlineRoom(
+      hosted.roomCode ?? "",
+      "Bo",
+      "green",
+    );
     await w.drive(0);
     const outcome = await pending;
     expect(outcome.ok === false && outcome.error.code).toBe("color-taken");
@@ -234,7 +251,10 @@ describe("resuming after a refresh", () => {
       hostStore: guest.deps.hostStore,
       guestStore: guest.deps.guestStore,
     });
-    expect(reloaded.app.savedRoom()).toEqual({ kind: "guest", roomCode: hosted.roomCode });
+    expect(reloaded.app.savedRoom()).toEqual({
+      kind: "guest",
+      roomCode: hosted.roomCode,
+    });
     const pending = reloaded.app.resumeSavedRoom();
     await w.drive(0);
     const outcome = await pending;
@@ -266,7 +286,10 @@ describe("resuming after a refresh", () => {
       hostStore: host.deps.hostStore,
       guestStore: createMemoryGuestStore(),
     });
-    expect(reloaded.app.savedRoom()).toEqual({ kind: "host", roomCode: hosted.roomCode });
+    expect(reloaded.app.savedRoom()).toEqual({
+      kind: "host",
+      roomCode: hosted.roomCode,
+    });
     const pending = reloaded.app.resumeSavedRoom();
     await w.drive(2000);
     const outcome = await pending;

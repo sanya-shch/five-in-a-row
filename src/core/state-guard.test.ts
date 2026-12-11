@@ -19,13 +19,27 @@ describe("isGameState", () => {
     const abandoned = unwrap(applyAction(playing(2), "p2", { type: "leave" }));
     const drawn = unwrap(
       applyAction(
-        { ...withBoard(playing(3), makeBoard("ggggg", "rrrrr")), currentPlayerId: "p2" },
+        {
+          ...withBoard(playing(3), makeBoard("ggggg", "rrrrr")),
+          currentPlayerId: "p2",
+        },
         "p2",
-        { type: "commitTurn", cell: 80, rotation: { subgrid: 4, direction: "cw" } },
+        {
+          type: "commitTurn",
+          cell: 80,
+          rotation: { subgrid: 4, direction: "cw" },
+        },
       ),
     );
 
-    for (const state of [lobby(1), lobby(4), playing(3), won, abandoned, drawn]) {
+    for (const state of [
+      lobby(1),
+      lobby(4),
+      playing(3),
+      won,
+      abandoned,
+      drawn,
+    ]) {
       expect(isGameState(state)).toBe(true);
       expect(isGameState(clone(state))).toBe(true);
     }
@@ -45,12 +59,28 @@ describe("isGameState", () => {
       ["unknown phase", (s) => (s["phase"] = "paused")],
       ["bad rules", (s) => (s["rules"] = { rotationPolicy: "sometimes" })],
       ["short board", (s) => (s["board"] = [null])],
-      ["foreign color on board", (s) => (s["board"] = new Array(81).fill("pink"))],
+      [
+        "foreign color on board",
+        (s) => (s["board"] = new Array(81).fill("pink")),
+      ],
       ["no players", (s) => (s["players"] = [])],
-      ["five players", (s) => (s["players"] = new Array(5).fill(0).map((_, i) => ({ id: `x${i}`, name: "A", color: "green" })))],
+      [
+        "five players",
+        (s) =>
+          (s["players"] = new Array(5)
+            .fill(0)
+            .map((_, i) => ({ id: `x${i}`, name: "A", color: "green" }))),
+      ],
       ["players not an array", (s) => (s["players"] = "p1")],
-      ["bad player color", (s) => (s["players"] = [{ id: "p1", name: "A", color: "pink" }])],
-      ["overlong name", (s) => (s["players"] = [{ id: "p1", name: "x".repeat(40), color: "green" }])],
+      [
+        "bad player color",
+        (s) => (s["players"] = [{ id: "p1", name: "A", color: "pink" }]),
+      ],
+      [
+        "overlong name",
+        (s) =>
+          (s["players"] = [{ id: "p1", name: "x".repeat(40), color: "green" }]),
+      ],
       ["host not seated", (s) => (s["hostId"] = "ghost")],
       ["bad banned list", (s) => (s["bannedIds"] = [1])],
       ["unknown current player", (s) => (s["currentPlayerId"] = "ghost")],
@@ -95,12 +125,17 @@ describe("isGameState", () => {
         }),
       ),
     );
-    (won["outcome"] as { lines: { cells: number[] }[] }).lines[0]!.cells = [0, 99];
+    (won["outcome"] as { lines: { cells: number[] }[] }).lines[0]!.cells = [
+      0, 99,
+    ];
     expect(isGameState(won)).toBe(false);
   });
 
   it("keeps a placed token valid", () => {
-    const state = withBoard(playing(2), placeToken(createEmptyBoard(), 7, "blue"));
+    const state = withBoard(
+      playing(2),
+      placeToken(createEmptyBoard(), 7, "blue"),
+    );
     expect(isGameState(state)).toBe(true);
   });
 });

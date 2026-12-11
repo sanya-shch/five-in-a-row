@@ -1,10 +1,6 @@
 import { applyAction } from "../core/game";
 import type { PlayerColor } from "../core/types";
-import {
-  PROTOCOL_VERSION,
-  encode,
-  parseHostMessage,
-} from "../net/protocol";
+import { PROTOCOL_VERSION, encode, parseHostMessage } from "../net/protocol";
 import type {
   HostMessage,
   KickReason,
@@ -57,7 +53,9 @@ const CLOSE_REASON: Record<KickReason, CloseReason> = {
 // Joins somebody else's room. Resolves once the host has seated this player,
 // or with the reason the room could not be entered. After that the returned
 // session survives short connection drops by re-claiming its seat.
-export function connectToRoom(options: GuestOptions): Promise<Outcome<Session>> {
+export function connectToRoom(
+  options: GuestOptions,
+): Promise<Outcome<Session>> {
   const { transport, scheduler, identity } = options;
   const timing: Timing = { ...DEFAULT_TIMING, ...options.timing };
   const reconnectMs = options.reconnectMs ?? timing.graceMs + 5_000;
@@ -101,7 +99,10 @@ export function connectToRoom(options: GuestOptions): Promise<Outcome<Session>> 
       status.set({ kind: "closed", reason });
     };
 
-    const applyLog = (incoming: readonly WireLogEntry[], replace: boolean): void => {
+    const applyLog = (
+      incoming: readonly WireLogEntry[],
+      replace: boolean,
+    ): void => {
       const known = replace ? [] : log.get();
       const lastId = known.at(-1)?.id ?? 0;
       const fresh = incoming.filter((entry) => entry.id > lastId || replace);
@@ -157,7 +158,10 @@ export function connectToRoom(options: GuestOptions): Promise<Outcome<Session>> 
       }
     };
 
-    const handleError = (from: PeerId, msg: Extract<HostMessage, { t: "error" }>): void => {
+    const handleError = (
+      from: PeerId,
+      msg: Extract<HostMessage, { t: "error" }>,
+    ): void => {
       if (!asked.has(from) && from !== hostPeer) return;
       const error: NetError = {
         code: msg.code as NetError["code"],
@@ -248,10 +252,16 @@ export function connectToRoom(options: GuestOptions): Promise<Outcome<Session>> 
       }),
     );
 
-    const connectTimer = scheduler.after(options.connectTimeoutMs ?? 20_000, () => {
-      if (joined) return;
-      fail({ code: "room-not-found", message: "No host answered for this room code" });
-    });
+    const connectTimer = scheduler.after(
+      options.connectTimeoutMs ?? 20_000,
+      () => {
+        if (joined) return;
+        fail({
+          code: "room-not-found",
+          message: "No host answered for this room code",
+        });
+      },
+    );
     cleanups.push(connectTimer);
 
     const session: Session = {

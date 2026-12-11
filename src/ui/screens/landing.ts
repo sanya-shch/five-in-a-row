@@ -65,8 +65,14 @@ export function mountLanding(root: HTMLElement, app: App): Unmount {
   scope.add(app.notice.subscribe(showNotice));
 
   // a room left over from a refresh or crash can be taken back
-  const saved = el("section", { class: "saved-room", attrs: { "aria-label": "Unfinished room" } });
-  const savedError = el("p", { class: "field__error", attrs: { role: "alert" } });
+  const saved = el("section", {
+    class: "saved-room",
+    attrs: { "aria-label": "Unfinished room" },
+  });
+  const savedError = el("p", {
+    class: "field__error",
+    attrs: { role: "alert" },
+  });
   const renderSaved = (): void => {
     const room = app.savedRoom();
     saved.hidden = room === null;
@@ -82,16 +88,24 @@ export function mountLanding(root: HTMLElement, app: App): Unmount {
       resume.textContent = "Connecting…";
       void app.resumeSavedRoom().then((outcome) => {
         if (disposed) return;
-        savedError.textContent = outcome.ok ? "" : describeNetError(outcome.error);
+        savedError.textContent = outcome.ok
+          ? ""
+          : describeNetError(outcome.error);
         renderSaved();
       });
     });
     saved.replaceChildren(
-      el("p", { class: "saved-room__text" },
-        room.kind === "host" ? "You still have an open room: " : "You have a seat in room ",
+      el(
+        "p",
+        { class: "saved-room__text" },
+        room.kind === "host"
+          ? "You still have an open room: "
+          : "You have a seat in room ",
         el("strong", { text: room.roomCode }),
       ),
-      el("div", { class: "saved-room__actions" },
+      el(
+        "div",
+        { class: "saved-room__actions" },
         resume,
         el("button", {
           class: "link-btn",
@@ -121,7 +135,12 @@ export function mountLanding(root: HTMLElement, app: App): Unmount {
     el(
       "header",
       { class: "topbar" },
-      el("div", { class: "topbar__brand" }, icon("globe", 22), el("span", { text: "Multiplayer edition" })),
+      el(
+        "div",
+        { class: "topbar__brand" },
+        icon("globe", 22),
+        el("span", { text: "Multiplayer edition" }),
+      ),
     ),
     el(
       "section",
@@ -150,13 +169,25 @@ export function mountLanding(root: HTMLElement, app: App): Unmount {
       el("div", { class: "divider" }, el("span", { text: "OR" })),
       el(
         "form",
-        { class: "code-form", attrs: { novalidate: true }, on: { submit: join } },
-        el("label", { class: "field__label", text: "HAVE A ROOM CODE?", attrs: { for: "room-code" } }),
+        {
+          class: "code-form",
+          attrs: { novalidate: true },
+          on: { submit: join },
+        },
+        el("label", {
+          class: "field__label",
+          text: "HAVE A ROOM CODE?",
+          attrs: { for: "room-code" },
+        }),
         el(
           "div",
           { class: "code-form__row" },
           input,
-          el("button", { class: "btn btn--blue", text: "Join", attrs: { type: "submit" } }),
+          el("button", {
+            class: "btn btn--blue",
+            text: "Join",
+            attrs: { type: "submit" },
+          }),
         ),
         error,
       ),

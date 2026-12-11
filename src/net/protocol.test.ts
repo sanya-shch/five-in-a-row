@@ -25,7 +25,11 @@ const clientMessages: ClientMessage[] = [
   { t: "action", action: { type: "commitTurn", cell: 4 } },
   {
     t: "action",
-    action: { type: "commitTurn", cell: 4, rotation: { subgrid: 1, direction: "cw" } },
+    action: {
+      type: "commitTurn",
+      cell: 4,
+      rotation: { subgrid: 1, direction: "cw" },
+    },
   },
   { t: "hb" },
 ];
@@ -87,11 +91,16 @@ describe("client messages", () => {
     const parsed = parseClientMessage(
       '{"t":"action","action":{"type":"start","god":true},"x":1}',
     );
-    expect(parsed).toEqual({ ok: true, value: { t: "action", action: { type: "start" } } });
+    expect(parsed).toEqual({
+      ok: true,
+      value: { t: "action", action: { type: "start" } },
+    });
   });
 
   it("refuse oversized input", () => {
-    expect(parseClientMessage(`{"t":"hb","pad":"${"x".repeat(300_000)}"}`).ok).toBe(false);
+    expect(
+      parseClientMessage(`{"t":"hb","pad":"${"x".repeat(300_000)}"}`).ok,
+    ).toBe(false);
   });
 });
 
@@ -123,20 +132,32 @@ describe("host messages", () => {
   });
 
   it("accept fractional timestamps in the log but not negative ones", () => {
-    const entries = (at: number) => ({ ...hostMessages[2], entries: [{ id: 1, at, text: "x" }] });
+    const entries = (at: number) => ({
+      ...hostMessages[2],
+      entries: [{ id: 1, at, text: "x" }],
+    });
     expect(parseHostMessage(JSON.stringify(entries(1234.5))).ok).toBe(true);
     expect(parseHostMessage(JSON.stringify(entries(-1))).ok).toBe(false);
   });
 
   it("reject log entries with bad shapes", () => {
-    const message = { ...hostMessages[2], entries: [{ id: 1, at: 1, text: 5 }] };
+    const message = {
+      ...hostMessages[2],
+      entries: [{ id: 1, at: 1, text: 5 }],
+    };
     expect(parseHostMessage(JSON.stringify(message)).ok).toBe(false);
   });
 
   it("clip very long error strings instead of passing them on", () => {
     const parsed = parseHostMessage(
-      JSON.stringify({ t: "error", code: "x".repeat(100), message: "y".repeat(1000) }),
+      JSON.stringify({
+        t: "error",
+        code: "x".repeat(100),
+        message: "y".repeat(1000),
+      }),
     );
-    expect(parsed.ok && parsed.value.t === "error" && parsed.value.message.length).toBe(200);
+    expect(
+      parsed.ok && parsed.value.t === "error" && parsed.value.message.length,
+    ).toBe(200);
   });
 });

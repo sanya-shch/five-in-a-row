@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  createEmptyBoard,
-  placeToken,
-  rotateSubgrid,
-  toIndex,
-} from "./board";
+import { createEmptyBoard, placeToken, rotateSubgrid, toIndex } from "./board";
 import { BOARD_SIZE, WIN_LENGTH } from "./constants";
 import { makeBoard } from "./test-helpers";
 import { findWinningLines, winningColors } from "./win";

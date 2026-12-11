@@ -7,11 +7,7 @@ import type {
   Result,
 } from "../core/game-types";
 import type { PlayerColor } from "../core/types";
-import {
-  PROTOCOL_VERSION,
-  encode,
-  parseClientMessage,
-} from "../net/protocol";
+import { PROTOCOL_VERSION, encode, parseClientMessage } from "../net/protocol";
 import type {
   ClientMessage,
   HostMessage,
@@ -60,7 +56,9 @@ function failure(code: "invalid-id", message: string): Result<never> {
 // The room owner's side of an online game. It holds the one true GameState:
 // guests send intents, every intent goes through the same pure rules engine,
 // and the outcome is pushed back to everybody as a full snapshot.
-export function createHostSession(options: HostSessionOptions): Result<Session> {
+export function createHostSession(
+  options: HostSessionOptions,
+): Result<Session> {
   const { transport, scheduler, roomCode, host } = options;
   const timing: Timing = { ...DEFAULT_TIMING, ...options.timing };
 
@@ -123,7 +121,10 @@ export function createHostSession(options: HostSessionOptions): Result<Session> 
     items.map(({ id, at, text }) => ({ id, at, text }));
 
   // Every guest gets the whole picture each time; it is a few hundred bytes.
-  const broadcastSync = (fresh: readonly LogEntry[], replace: boolean): void => {
+  const broadcastSync = (
+    fresh: readonly LogEntry[],
+    replace: boolean,
+  ): void => {
     const message: HostMessage = {
       t: "sync",
       seq: ++seq,
@@ -190,9 +191,7 @@ export function createHostSession(options: HostSessionOptions): Result<Session> 
       (text): LogEntry => ({ id: nextEntryId++, at: scheduler.now(), text }),
     );
     const replace = action.type === "start";
-    entries = replace
-      ? fresh
-      : [...entries, ...fresh].slice(-MAX_LOG_ENTRIES);
+    entries = replace ? fresh : [...entries, ...fresh].slice(-MAX_LOG_ENTRIES);
 
     for (const player of previous.players) {
       if (!next.players.some((other) => other.id === player.id)) {
@@ -273,7 +272,11 @@ export function createHostSession(options: HostSessionOptions): Result<Session> 
     msg: Extract<ClientMessage, { t: "join" }>,
   ): void => {
     if (msg.v !== PROTOCOL_VERSION) {
-      reject(peer, "version-mismatch", "This room runs a different game version");
+      reject(
+        peer,
+        "version-mismatch",
+        "This room runs a different game version",
+      );
       return;
     }
     const boundTo = peerOf.get(peer);
@@ -386,7 +389,8 @@ export function createHostSession(options: HostSessionOptions): Result<Session> 
 
   const close = (): void => {
     if (closed) return;
-    for (const peer of peerOf.keys()) sendTo(peer, { t: "kicked", reason: "closed" });
+    for (const peer of peerOf.keys())
+      sendTo(peer, { t: "kicked", reason: "closed" });
     closed = true;
     stopMessages();
     stopJoins();

@@ -39,7 +39,10 @@ describe("pickCell", () => {
   });
 
   it("ignores occupied and invalid cells", () => {
-    const state = withBoard(playing(2), placeToken(createEmptyBoard(), 5, "red"));
+    const state = withBoard(
+      playing(2),
+      placeToken(createEmptyBoard(), 5, "red"),
+    );
     expect(pickCell(state, EMPTY_DRAFT, 5)).toBe(EMPTY_DRAFT);
     expect(pickCell(state, EMPTY_DRAFT, 81)).toBe(EMPTY_DRAFT);
     expect(pickCell(state, EMPTY_DRAFT, -1)).toBe(EMPTY_DRAFT);
@@ -86,7 +89,10 @@ describe("previewBoard", () => {
   });
 
   it("ignores a cell that was taken in the meantime", () => {
-    const state = withBoard(playing(2), placeToken(createEmptyBoard(), 30, "red"));
+    const state = withBoard(
+      playing(2),
+      placeToken(createEmptyBoard(), 30, "red"),
+    );
     expect(previewBoard(state, { cell: 30, rotation: null })).toBe(state.board);
   });
 });
@@ -110,7 +116,9 @@ describe("confirming", () => {
   });
 
   it("can confirm without a rotation while a subgrid is empty", () => {
-    expect(canConfirm(playing(2), "p1", { cell: 4, rotation: null })).toBe(true);
+    expect(canConfirm(playing(2), "p1", { cell: 4, rotation: null })).toBe(
+      true,
+    );
   });
 
   it("needs a rotation once every subgrid holds a token", () => {
@@ -120,7 +128,9 @@ describe("confirming", () => {
   });
 
   it("cannot confirm for a player whose turn it is not", () => {
-    expect(canConfirm(playing(2), "p2", { cell: 4, rotation: null })).toBe(false);
+    expect(canConfirm(playing(2), "p2", { cell: 4, rotation: null })).toBe(
+      false,
+    );
   });
 
   it("matches what the engine produces when the game goes on", () => {
@@ -166,17 +176,26 @@ describe("syncDraft", () => {
 
   it("drops the draft when the turn moved on", () => {
     const state = playing(2);
-    expect(syncDraft(state, "p2", { cell: 4, rotation: null })).toBe(EMPTY_DRAFT);
+    expect(syncDraft(state, "p2", { cell: 4, rotation: null })).toBe(
+      EMPTY_DRAFT,
+    );
   });
 
   it("drops the draft when the cell got taken", () => {
-    const state = withBoard(playing(2), placeToken(createEmptyBoard(), 4, "red"));
-    expect(syncDraft(state, "p1", { cell: 4, rotation: null })).toBe(EMPTY_DRAFT);
+    const state = withBoard(
+      playing(2),
+      placeToken(createEmptyBoard(), 4, "red"),
+    );
+    expect(syncDraft(state, "p1", { cell: 4, rotation: null })).toBe(
+      EMPTY_DRAFT,
+    );
   });
 
   it("drops the draft when the game is over", () => {
     const finished = unwrap(applyAction(playing(2), "p2", { type: "leave" }));
-    expect(syncDraft(finished, "p1", { cell: 4, rotation: null })).toBe(EMPTY_DRAFT);
+    expect(syncDraft(finished, "p1", { cell: 4, rotation: null })).toBe(
+      EMPTY_DRAFT,
+    );
   });
 });
 

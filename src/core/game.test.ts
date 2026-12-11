@@ -11,10 +11,21 @@ import {
 } from "./game";
 import { DEFAULT_RULES } from "./game-types";
 import { PLAYER_COLORS } from "./types";
-import { errorCode, lobby, makeBoard, playing, unwrap, withBoard } from "./test-helpers";
+import {
+  errorCode,
+  lobby,
+  makeBoard,
+  playing,
+  unwrap,
+  withBoard,
+} from "./test-helpers";
 
 const turn = (cell: number, subgrid = 0) =>
-  ({ type: "commitTurn", cell, rotation: { subgrid, direction: "cw" } }) as const;
+  ({
+    type: "commitTurn",
+    cell,
+    rotation: { subgrid, direction: "cw" },
+  }) as const;
 
 describe("createRoom", () => {
   it("seats the host first in the lobby", () => {
@@ -41,7 +52,9 @@ describe("createRoom", () => {
   it("validates host id and name", () => {
     const base = { hostId: "h", hostName: "Ann", hostColor: "red" } as const;
     expect(errorCode(createRoom({ ...base, hostId: "" }))).toBe("invalid-id");
-    expect(errorCode(createRoom({ ...base, hostName: "   " }))).toBe("invalid-name");
+    expect(errorCode(createRoom({ ...base, hostName: "   " }))).toBe(
+      "invalid-name",
+    );
   });
 });
 
@@ -62,20 +75,30 @@ describe("join", () => {
 
     const full = lobby(4);
     expect(
-      errorCode(applyAction(full, "p9", { type: "join", name: "X", color: "green" })),
+      errorCode(
+        applyAction(full, "p9", { type: "join", name: "X", color: "green" }),
+      ),
     ).toBe("room-full");
   });
 
   for (const name of ["", "   ", "x".repeat(13), "bad\u0000name", "a\u202Eb"]) {
     it(`rejects the name ${JSON.stringify(name)}`, () => {
-      const result = applyAction(lobby(1), "p2", { type: "join", name, color: "blue" });
+      const result = applyAction(lobby(1), "p2", {
+        type: "join",
+        name,
+        color: "blue",
+      });
       expect(errorCode(result)).toBe("invalid-name");
     });
   }
 
   it("normalizes whitespace in names", () => {
     const state = unwrap(
-      applyAction(lobby(1), "p2", { type: "join", name: " Bo   Bo ", color: "blue" }),
+      applyAction(lobby(1), "p2", {
+        type: "join",
+        name: " Bo   Bo ",
+        color: "blue",
+      }),
     );
     expect(state.players[1]?.name).toBe("Bo Bo");
   });
@@ -110,27 +133,35 @@ describe("host controls", () => {
   });
 
   it("kicked players may rejoin, banned players may not", () => {
-    const kicked = unwrap(applyAction(lobby(3), "p1", { type: "kick", targetId: "p3" }));
+    const kicked = unwrap(
+      applyAction(lobby(3), "p1", { type: "kick", targetId: "p3" }),
+    );
     expect(kicked.players).toHaveLength(2);
     expect(
-      errorCode(applyAction(kicked, "p3", { type: "join", name: "Cy", color: "red" })),
+      errorCode(
+        applyAction(kicked, "p3", { type: "join", name: "Cy", color: "red" }),
+      ),
     ).toBeNull();
 
-    const banned = unwrap(applyAction(lobby(3), "p1", { type: "ban", targetId: "p3" }));
+    const banned = unwrap(
+      applyAction(lobby(3), "p1", { type: "ban", targetId: "p3" }),
+    );
     expect(banned.bannedIds).toEqual(["p3"]);
     expect(
-      errorCode(applyAction(banned, "p3", { type: "join", name: "Cy", color: "red" })),
+      errorCode(
+        applyAction(banned, "p3", { type: "join", name: "Cy", color: "red" }),
+      ),
     ).toBe("banned");
   });
 
   it("protects the host and rejects unknown targets", () => {
     const state = lobby(2);
-    expect(errorCode(applyAction(state, "p1", { type: "kick", targetId: "p1" }))).toBe(
-      "cannot-target-host",
-    );
-    expect(errorCode(applyAction(state, "p1", { type: "ban", targetId: "zz" }))).toBe(
-      "unknown-target",
-    );
+    expect(
+      errorCode(applyAction(state, "p1", { type: "kick", targetId: "p1" })),
+    ).toBe("cannot-target-host");
+    expect(
+      errorCode(applyAction(state, "p1", { type: "ban", targetId: "zz" })),
+    ).toBe("unknown-target");
     expect(errorCode(applyAction(state, "p1", { type: "leave" }))).toBe(
       "cannot-target-host",
     );
@@ -158,7 +189,12 @@ describe("host controls", () => {
 
     const state = unwrap(
       applyAction(
-        unwrap(applyAction(lobby(3), "p1", { type: "reorder", playerIds: ["p2", "p1", "p3"] })),
+        unwrap(
+          applyAction(lobby(3), "p1", {
+            type: "reorder",
+            playerIds: ["p2", "p1", "p3"],
+          }),
+        ),
         "p1",
         { type: "start" },
       ),
@@ -197,8 +233,10 @@ describe("commitTurn", () => {
 
   it("refuses out-of-turn, occupied and invalid input without changing state", () => {
     const state = unwrap(applyAction(playing(2), "p1", turn(0, 8)));
-    const attempt = (actor: string, action: Parameters<typeof applyAction>[2]) =>
-      errorCode(applyAction(state, actor, action));
+    const attempt = (
+      actor: string,
+      action: Parameters<typeof applyAction>[2],
+    ) => errorCode(applyAction(state, actor, action));
 
     expect(attempt("p1", turn(5))).toBe("not-your-turn");
     expect(attempt("stranger", turn(5))).toBe("not-your-turn");
@@ -210,7 +248,6 @@ describe("commitTurn", () => {
   it("only works while a game is running", () => {
     expect(errorCode(applyAction(lobby(2), "p1", turn(0)))).toBe("wrong-phase");
   });
-
 });
 
 describe("rotation policy", () => {
@@ -239,19 +276,25 @@ describe("rotation policy", () => {
 
   it("requires a rotation once every subgrid holds a token", () => {
     const state = withBoard(playing(2), allFilled);
-    expect(errorCode(applyAction(state, "p1", skip(1)))).toBe("rotation-required");
+    expect(errorCode(applyAction(state, "p1", skip(1)))).toBe(
+      "rotation-required",
+    );
     expect(errorCode(applyAction(state, "p1", turn(1, 4)))).toBeNull();
   });
 
   it("counts the placed token itself as filling the last empty subgrid", () => {
     const state = withBoard(playing(2), eightFilled);
     // cell 80 is the only token of subgrid 8, so after placing nothing is empty
-    expect(errorCode(applyAction(state, "p1", skip(80)))).toBe("rotation-required");
+    expect(errorCode(applyAction(state, "p1", skip(80)))).toBe(
+      "rotation-required",
+    );
   });
 
   it("can always require or always allow the rotation", () => {
     const strict = playing(2, { rotationPolicy: "always-required" });
-    expect(errorCode(applyAction(strict, "p1", skip(7)))).toBe("rotation-required");
+    expect(errorCode(applyAction(strict, "p1", skip(7)))).toBe(
+      "rotation-required",
+    );
 
     const relaxed = withBoard(
       playing(2, { rotationPolicy: "always-optional" }),
@@ -286,7 +329,10 @@ describe("winning", () => {
 
   it("waits for the rotation when win-after-placement is off", () => {
     const state = withBoard(
-      playing(2, { checkWinAfterPlacement: false, rotationPolicy: "always-required" }),
+      playing(2, {
+        checkWinAfterPlacement: false,
+        rotationPolicy: "always-required",
+      }),
       fourGreen,
     );
 
@@ -365,7 +411,9 @@ describe("winning", () => {
     expect(again.outcome).toBeNull();
     expect(again.board).toEqual(createEmptyBoard());
     expect(again.players).toHaveLength(2);
-    expect(errorCode(applyAction(lobby(2), "p1", { type: "rematch" }))).toBe("wrong-phase");
+    expect(errorCode(applyAction(lobby(2), "p1", { type: "rematch" }))).toBe(
+      "wrong-phase",
+    );
   });
 });
 

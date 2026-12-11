@@ -59,6 +59,65 @@ for the tag `RULE-SWITCH` to find each place where a rule is applied.
   player who moved, wins instead. The decision is made in `evaluate()` in
   `src/core/game.ts`.
 
+## Composing a turn
+
+A player builds a turn locally with the pure helpers in
+`src/core/turn-draft.ts`: pick a cell, optionally pick a rotation, undo step by
+step, preview the board, then confirm. Confirming sends one atomic `commitTurn`
+action. `canConfirm` asks the rules engine itself, so the UI never duplicates a
+rule.
+
+## Online play
+
+There is no server. The host's browser owns the one true game state, and guests
+send it intents.
+
+- `Transport` (`src/net/transport.ts`) is the only thing the game needs from a
+  peer-to-peer library: send, broadcast, and peer join and leave events. A
+  WebRTC adapter implements it; tests use an in-memory network
+  (`src/net/memory-transport.ts`) with a manual clock, so every networking test
+  is deterministic.
+- The host (`src/app/host-session.ts`) runs every guest action through the same
+  pure `applyAction` that guests use for quick local checks, then pushes the
+  full state (a few hundred bytes) to everybody. Messages are versioned,
+  validated and size-limited (`src/net/protocol.ts`); snapshots are checked with
+  `isGameState` before they are used.
+- Room codes have 4 characters. With no central registry, a new host listens in
+  the room for a moment and picks another code if an existing host answers
+  (`claimRoom`).
+- Each guest picks a random player id and secret for the room. The secret goes
+  only to a peer that announced itself as host, and it is what lets a guest take
+  the seat back after a reconnect. It is never part of the shared state.
+- Heartbeats run every 3 s; 10 s of silence counts as a dropped connection. The
+  host keeps a dropped player's seat for 40 s, then removes them as if they had
+  left (the turn passes on). Guests keep looking for the host for 45 s. All of
+  this is configurable through `Timing`.
+- The host saves its room (state, secrets, log) after every change through a
+  `RoomStore`. After a refresh, a new host session built with `restore` marks
+  every guest as offline, and guests that were still retrying walk back in.
+
+### Connecting for real
+
+`src/net/trystero.ts` is the only file that imports the Trystero library
+(0.27+, default Nostr signaling, throwaway identities). The adapter itself
+(`src/net/trystero-transport.ts`) is tested against a fake library, and the whole
+online test suite runs a second time through it.
+
+Players behind strict NATs may need a TURN relay; set `VITE_TURN_*` (see
+`.env.example`). Public Nostr relays only see that somebody joined a room
+topic, not the game itself, which flows directly between browsers.
+
+Open the game with `?net=tabs` to link tabs of one browser through
+`BroadcastChannel`, with no network at all. It is the quickest way to try online
+play alone and what the end-to-end checks use.
+
+What survives a refresh: a host's room (state, seats and log) and a guest's seat
+are saved in `localStorage`. The landing screen offers "Resume room" or "Rejoin
+room"; guests of a resumed room reconnect on their own.
+
+This is a game between friends, not a hardened service: whoever joins a room
+code is trusted to play fair, and the host is trusted completely.
+
 ## UI architecture
 
 There is no UI framework. A screen is a function `mount(root, ...) => unmount`

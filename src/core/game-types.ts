@@ -13,9 +13,7 @@ export const MAX_ID_LENGTH = 64;
 // "always-required": every turn must end with a rotation.
 // "always-optional": every turn may skip the rotation.
 export type RotationPolicy =
-  | "when-empty-subgrid"
-  | "always-required"
-  | "always-optional";
+  "when-empty-subgrid" | "always-required" | "always-optional";
 
 // "draw": several players completing lines on the same turn is a draw.
 // "mover-first": the first of them in turn order, starting from the player who

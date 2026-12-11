@@ -26,7 +26,9 @@ function parseWire(value: unknown): Wire | null {
     case "bye":
       return { k: v["k"], from };
     case "hey":
-      return typeof v["to"] === "string" ? { k: "hey", from, to: v["to"] } : null;
+      return typeof v["to"] === "string"
+        ? { k: "hey", from, to: v["to"] }
+        : null;
     case "msg":
       return typeof v["data"] === "string" &&
         (typeof v["to"] === "string" || v["to"] === null)
@@ -38,8 +40,9 @@ function parseWire(value: unknown): Wire | null {
 }
 
 // Outside a browser (unit tests in Node) there is no window to listen on.
-const pageEvents: Partial<Pick<Window, "addEventListener" | "removeEventListener">> =
-  globalThis;
+const pageEvents: Partial<
+  Pick<Window, "addEventListener" | "removeEventListener">
+> = globalThis;
 
 export function createBroadcastTransportFactory(
   prefix = "five-in-a-row",
@@ -82,7 +85,8 @@ export function createBroadcastTransportFactory(
         case "msg":
           if (!peers.has(wire.from)) return;
           if (wire.to !== null && wire.to !== id) return;
-          for (const handler of [...messageHandlers]) handler(wire.from, wire.data);
+          for (const handler of [...messageHandlers])
+            handler(wire.from, wire.data);
           return;
       }
     };

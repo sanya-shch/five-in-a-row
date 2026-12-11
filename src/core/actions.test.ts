@@ -13,7 +13,11 @@ describe("parseAction", () => {
       { type: "reorder", playerIds: ["p2", "p1"] },
       { type: "start" },
       { type: "commitTurn", cell: 12 },
-      { type: "commitTurn", cell: 0, rotation: { subgrid: 8, direction: "ccw" } },
+      {
+        type: "commitTurn",
+        cell: 0,
+        rotation: { subgrid: 8, direction: "ccw" },
+      },
       { type: "rematch" },
     ];
     for (const action of valid) {
@@ -27,7 +31,14 @@ describe("parseAction", () => {
   });
 
   it("rejects values that are not objects", () => {
-    for (const value of [null, undefined, 3, "start", [], [{ type: "start" }]]) {
+    for (const value of [
+      null,
+      undefined,
+      3,
+      "start",
+      [],
+      [{ type: "start" }],
+    ]) {
       expect(errorCode(parseAction(value))).toBe("invalid-action");
     }
   });
@@ -47,8 +58,16 @@ describe("parseAction", () => {
       { type: "reorder", playerIds: [1, 2] },
       { type: "commitTurn", cell: 81 },
       { type: "commitTurn", cell: "3" },
-      { type: "commitTurn", cell: 3, rotation: { subgrid: 9, direction: "cw" } },
-      { type: "commitTurn", cell: 3, rotation: { subgrid: 1, direction: "left" } },
+      {
+        type: "commitTurn",
+        cell: 3,
+        rotation: { subgrid: 9, direction: "cw" },
+      },
+      {
+        type: "commitTurn",
+        cell: 3,
+        rotation: { subgrid: 1, direction: "left" },
+      },
       { type: "commitTurn", cell: 3, rotation: null },
     ];
     for (const action of bad) {

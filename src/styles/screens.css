@@ -474,7 +474,9 @@
   padding: 22px;
   border-radius: 40px;
   background: #dbe3ee;
-  box-shadow: inset 0 2px 8px rgb(15 23 42 / 0.08), var(--shadow);
+  box-shadow:
+    inset 0 2px 8px rgb(15 23 42 / 0.08),
+    var(--shadow);
 }
 
 .subgrid__wrap {
@@ -504,8 +506,15 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, var(--c-hi), var(--c-base) 55%, var(--c-shade));
-  box-shadow: inset 0 -3px 5px rgb(0 0 0 / 0.18), 0 2px 4px rgb(15 23 42 / 0.25);
+  background: radial-gradient(
+    circle at 32% 28%,
+    var(--c-hi),
+    var(--c-base) 55%,
+    var(--c-shade)
+  );
+  box-shadow:
+    inset 0 -3px 5px rgb(0 0 0 / 0.18),
+    0 2px 4px rgb(15 23 42 / 0.25);
   transition: transform 0.12s ease;
 }
 
@@ -531,13 +540,17 @@
 }
 
 .cell--win {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1e293b;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px #1e293b;
   z-index: 1;
 }
 
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 0 6px rgb(16 185 129 / 0.35), inset 0 -3px 5px rgb(0 0 0 / 0.18);
+    box-shadow:
+      0 0 0 6px rgb(16 185 129 / 0.35),
+      inset 0 -3px 5px rgb(0 0 0 / 0.18);
   }
 }
 

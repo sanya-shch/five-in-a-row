@@ -125,7 +125,8 @@ export function createMemoryNetwork(): MemoryNetwork {
     },
     flush: () => {
       for (let step = 0; queue.length > 0; step++) {
-        if (step > 100_000) throw new Error("Message storm: flush never settled");
+        if (step > 100_000)
+          throw new Error("Message storm: flush never settled");
         queue.shift()?.();
       }
     },

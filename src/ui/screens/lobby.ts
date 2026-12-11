@@ -18,9 +18,16 @@ import { icon } from "../icons";
 import { marble } from "../marble";
 import { createStatusBanner } from "../status-banner";
 
-export function mountLobby(root: HTMLElement, app: App, session: Session): Unmount {
+export function mountLobby(
+  root: HTMLElement,
+  app: App,
+  session: Session,
+): Unmount {
   const scope = createScope();
-  const list = el("ul", { class: "player-list", attrs: { "aria-label": "Players in the room" } });
+  const list = el("ul", {
+    class: "player-list",
+    attrs: { "aria-label": "Players in the room" },
+  });
   const footerNote = el("span");
   const modeLabel = el("span");
   const addForm = session.hotSeat ? createAddForm(session) : null;
@@ -42,7 +49,8 @@ export function mountLobby(root: HTMLElement, app: App, session: Session): Unmou
     attrs: { type: "button" },
     on: {
       click: () => {
-        const isHost = session.view.get().viewerId === session.view.get().state.hostId;
+        const isHost =
+          session.view.get().viewerId === session.view.get().state.hostId;
         void confirmDialog({
           title: isHost ? "Delete this room?" : "Leave this room?",
           message: isHost
@@ -84,7 +92,8 @@ export function mountLobby(root: HTMLElement, app: App, session: Session): Unmou
       { class: "player-pill", attrs: { "data-color": player.color } },
       marble(player.color, "marble--sm"),
       el("span", { class: "player-pill__name", text: player.name }),
-      offline && el("span", { class: "player-pill__offline", text: "Reconnecting…" }),
+      offline &&
+        el("span", { class: "player-pill__offline", text: "Reconnecting…" }),
       el("span", { class: "sr-only", text: ` (${colorLabel(player.color)})` }),
       el("span", { class: "player-pill__controls" }, ...controls),
     );
@@ -96,7 +105,9 @@ export function mountLobby(root: HTMLElement, app: App, session: Session): Unmou
     const offline = new Set(offlineIds);
 
     list.replaceChildren(
-      ...state.players.map((player) => playerPill(player, state, isHost, offline.has(player.id))),
+      ...state.players.map((player) =>
+        playerPill(player, state, isHost, offline.has(player.id)),
+      ),
     );
 
     const enough = state.players.length >= MIN_PLAYERS;
@@ -111,7 +122,10 @@ export function mountLobby(root: HTMLElement, app: App, session: Session): Unmou
           : `Add at least ${MIN_PLAYERS} players to start.`
         : "Waiting for the host to start…",
     );
-    setText(modeLabel, `Game Mode: ${state.players.length}-Player Free-for-All`);
+    setText(
+      modeLabel,
+      `Game Mode: ${state.players.length}-Player Free-for-All`,
+    );
     addForm?.update(state);
   };
 
@@ -122,7 +136,12 @@ export function mountLobby(root: HTMLElement, app: App, session: Session): Unmou
     el(
       "header",
       { class: "topbar" },
-      el("div", { class: "topbar__brand" }, icon("shield", 22), el("span", { text: "Room Host Panel" })),
+      el(
+        "div",
+        { class: "topbar__brand" },
+        icon("shield", 22),
+        el("span", { text: "Room Host Panel" }),
+      ),
       roomChip(session.roomCode),
     ),
     el(
@@ -152,7 +171,12 @@ export function mountLobby(root: HTMLElement, app: App, session: Session): Unmou
 }
 
 function pillButton(label: string, onClick: () => void): HTMLButtonElement {
-  return el("button", { class: "pill-btn", text: label, attrs: { type: "button" }, on: { click: onClick } });
+  return el("button", {
+    class: "pill-btn",
+    text: label,
+    attrs: { type: "button" },
+    on: { click: onClick },
+  });
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -166,7 +190,11 @@ async function copyText(text: string): Promise<boolean> {
 
 function roomChip(code: string | null): HTMLElement {
   if (code === null) {
-    return el("div", { class: "chip" }, el("span", { class: "chip__label", text: "LOCAL GAME" }));
+    return el(
+      "div",
+      { class: "chip" },
+      el("span", { class: "chip__label", text: "LOCAL GAME" }),
+    );
   }
   return el(
     "div",
@@ -198,7 +226,10 @@ function inviteLink(code: string): string {
 }
 
 function createInvite(code: string): HTMLElement {
-  const feedback = el("p", { class: "invite__feedback", attrs: { role: "status" } });
+  const feedback = el("p", {
+    class: "invite__feedback",
+    attrs: { role: "status" },
+  });
   const copy = (label: string, text: string): HTMLButtonElement =>
     el("button", {
       class: "btn btn--soft",
@@ -207,7 +238,9 @@ function createInvite(code: string): HTMLElement {
       on: {
         click: () => {
           void copyText(text).then((copied) => {
-            feedback.textContent = copied ? "Copied!" : `Could not copy. Share this instead: ${text}`;
+            feedback.textContent = copied
+              ? "Copied!"
+              : `Could not copy. Share this instead: ${text}`;
           });
         },
       },
@@ -218,13 +251,21 @@ function createInvite(code: string): HTMLElement {
     { class: "invite" },
     el("p", { class: "field__label", text: "INVITE FRIENDS" }),
     el("p", { class: "invite__code", text: code }),
-    el("div", { class: "invite__actions" }, copy("Copy code", code), copy("Copy invite link", inviteLink(code))),
+    el(
+      "div",
+      { class: "invite__actions" },
+      copy("Copy code", code),
+      copy("Copy invite link", inviteLink(code)),
+    ),
     feedback,
   );
 }
 
 // Hot-seat only: seat another player on this device.
-function createAddForm(session: Session): { element: HTMLElement; update(state: GameState): void } {
+function createAddForm(session: Session): {
+  element: HTMLElement;
+  update(state: GameState): void;
+} {
   let color: PlayerColor | null = null;
   const error = el("p", { class: "field__error", attrs: { role: "alert" } });
   const name = el("input", {
@@ -242,7 +283,12 @@ function createAddForm(session: Session): { element: HTMLElement; update(state: 
       "button",
       {
         class: "color-chip color-chip--small",
-        attrs: { type: "button", role: "radio", "data-color": value, "aria-label": colorLabel(value) },
+        attrs: {
+          type: "button",
+          role: "radio",
+          "data-color": value,
+          "aria-label": colorLabel(value),
+        },
         on: {
           click: () => {
             color = value;
@@ -295,9 +341,20 @@ function createAddForm(session: Session): { element: HTMLElement; update(state: 
       "div",
       { class: "add-form__row" },
       name,
-      el("div", { class: "color-chips color-chips--inline", attrs: { role: "radiogroup", "aria-label": "Color" } }, ...chips),
+      el(
+        "div",
+        {
+          class: "color-chips color-chips--inline",
+          attrs: { role: "radiogroup", "aria-label": "Color" },
+        },
+        ...chips,
+      ),
     ),
-    el("button", { class: "btn btn--primary", text: "Add Player", attrs: { type: "submit" } }),
+    el("button", {
+      class: "btn btn--primary",
+      text: "Add Player",
+      attrs: { type: "submit" },
+    }),
     error,
   );
 

@@ -94,7 +94,8 @@ export function createWorld(
 
   const join = async (label: string, color: PlayerColor): Promise<Session> => {
     const outcome = await tryJoin(label, color);
-    if (!outcome.ok) throw new Error(`${outcome.error.code}: ${outcome.error.message}`);
+    if (!outcome.ok)
+      throw new Error(`${outcome.error.code}: ${outcome.error.message}`);
     return outcome.value;
   };
 
@@ -112,7 +113,16 @@ export function createWorld(
     return { transport, received: toClient, receivedAsHost: toHost };
   };
 
-  return { net, clock, run, startHost, startHostResult, tryJoin, join, rawPeer };
+  return {
+    net,
+    clock,
+    run,
+    startHost,
+    startHostResult,
+    tryJoin,
+    join,
+    rawPeer,
+  };
 }
 
 export type World = ReturnType<typeof createWorld>;

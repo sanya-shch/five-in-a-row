@@ -17,7 +17,8 @@ const room: PersistedRoom = {
   savedAt: 5000,
 };
 
-const roundTrip = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
+const roundTrip = (value: unknown): unknown =>
+  JSON.parse(JSON.stringify(value));
 
 describe("parsePersistedRoom", () => {
   it("accepts a room after a JSON round trip", () => {

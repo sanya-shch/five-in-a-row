@@ -14,11 +14,7 @@ export interface SessionView {
 }
 
 export type CloseReason =
-  | "left"
-  | "kicked"
-  | "banned"
-  | "room-closed"
-  | "host-lost";
+  "left" | "kicked" | "banned" | "room-closed" | "host-lost";
 
 export type SessionStatus =
   | { readonly kind: "connected" }

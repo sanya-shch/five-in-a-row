@@ -1,6 +1,11 @@
 import { parseAction } from "../core/actions";
 import { isPlayerId } from "../core/game-types";
-import type { GameAction, GameErrorCode, GameState, Result } from "../core/game-types";
+import type {
+  GameAction,
+  GameErrorCode,
+  GameState,
+  Result,
+} from "../core/game-types";
 import { isGameState } from "../core/state-guard";
 import { isPlayerColor } from "../core/types";
 import type { PlayerColor } from "../core/types";
@@ -159,7 +164,10 @@ export function parseClientMessage(raw: string): Result<ClientMessage> {
       ) {
         return malformed("Malformed join");
       }
-      return { ok: true, value: { t: "join", v, playerId, secret, name, color } };
+      return {
+        ok: true,
+        value: { t: "join", v, playerId, secret, name, color },
+      };
     }
     case "action": {
       const action = parseAction(msg["action"]);
@@ -224,7 +232,11 @@ export function parseHostMessage(raw: string): Result<HostMessage> {
       }
       return {
         ok: true,
-        value: { t: "error", code: code.slice(0, 40), message: message.slice(0, 200) },
+        value: {
+          t: "error",
+          code: code.slice(0, 40),
+          message: message.slice(0, 200),
+        },
       };
     }
     case "kicked": {

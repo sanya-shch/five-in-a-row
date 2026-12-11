@@ -18,7 +18,11 @@ export function confirmDialog(options: {
     const dialog = el(
       "dialog",
       { class: "dialog", attrs: { "aria-labelledby": "dialog-title" } },
-      el("h2", { class: "dialog__title", text: options.title, attrs: { id: "dialog-title" } }),
+      el("h2", {
+        class: "dialog__title",
+        text: options.title,
+        attrs: { id: "dialog-title" },
+      }),
       el("p", { class: "dialog__text", text: options.message }),
       el(
         "div",
@@ -53,19 +57,43 @@ export function confirmDialog(options: {
 }
 
 const RULES: readonly [heading: string, text: string][] = [
-  ["Your turn", "Place one marble on any empty slot, then turn one of the nine 3×3 subgrids by 90° in either direction."],
-  ["Skipping the shift", "While at least one subgrid is still empty, turning it would change nothing, so you may skip the shift. Once every subgrid holds a marble, a shift is required."],
-  ["Winning", "Line up five of your marbles in a row, in a column or on a diagonal. The win counts right after you place a marble, and again after the shift."],
-  ["Shared wins", "If one shift completes lines for several players at once, the game is a draw."],
+  [
+    "Your turn",
+    "Place one marble on any empty slot, then turn one of the nine 3×3 subgrids by 90° in either direction.",
+  ],
+  [
+    "Skipping the shift",
+    "While at least one subgrid is still empty, turning it would change nothing, so you may skip the shift. Once every subgrid holds a marble, a shift is required.",
+  ],
+  [
+    "Winning",
+    "Line up five of your marbles in a row, in a column or on a diagonal. The win counts right after you place a marble, and again after the shift.",
+  ],
+  [
+    "Shared wins",
+    "If one shift completes lines for several players at once, the game is a draw.",
+  ],
 ];
 
 export function rulesDialog(): void {
   const dialog = el(
     "dialog",
-    { class: "dialog dialog--wide", attrs: { "aria-labelledby": "rules-title" } },
-    el("h2", { class: "dialog__title", text: "How to play", attrs: { id: "rules-title" } }),
+    {
+      class: "dialog dialog--wide",
+      attrs: { "aria-labelledby": "rules-title" },
+    },
+    el("h2", {
+      class: "dialog__title",
+      text: "How to play",
+      attrs: { id: "rules-title" },
+    }),
     ...RULES.map(([heading, text]) =>
-      el("section", { class: "dialog__section" }, el("h3", { text: heading }), el("p", { text })),
+      el(
+        "section",
+        { class: "dialog__section" },
+        el("h3", { text: heading }),
+        el("p", { text }),
+      ),
     ),
     el(
       "div",

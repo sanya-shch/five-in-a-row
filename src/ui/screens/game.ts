@@ -31,7 +31,11 @@ const timeFormat = new Intl.DateTimeFormat([], {
   hour12: false,
 });
 
-export function mountGame(root: HTMLElement, app: App, session: Session): Unmount {
+export function mountGame(
+  root: HTMLElement,
+  app: App,
+  session: Session,
+): Unmount {
   const scope = createScope();
   let draft: TurnDraft = EMPTY_DRAFT;
   let message = "";
@@ -70,11 +74,16 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
 
   const checkPlace = el("li", { class: "check" });
   const checkShift = el("li", { class: "check" });
-  const confirmButton = el("button", {
-    class: "btn btn--primary btn--lg",
-    attrs: { type: "button" },
-    on: { click: confirm },
-  }, icon("check", 20), "Confirm Turn");
+  const confirmButton = el(
+    "button",
+    {
+      class: "btn btn--primary btn--lg",
+      attrs: { type: "button" },
+      on: { click: confirm },
+    },
+    icon("check", 20),
+    "Confirm Turn",
+  );
   const undoButton = el("button", {
     class: "btn btn--soft",
     text: "Undo Move",
@@ -88,7 +97,10 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
     },
   });
   const status = el("p", { class: "field__error", attrs: { role: "alert" } });
-  const logList = el("ol", { class: "log", attrs: { "aria-label": "Match log" } });
+  const logList = el("ol", {
+    class: "log",
+    attrs: { "aria-label": "Match log" },
+  });
 
   function panel(title: string, ...content: HTMLElement[]): HTMLElement {
     return el(
@@ -106,62 +118,106 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
     el(
       "header",
       { class: "game__header" },
-      el("div", { class: "game__brand" },
+      el(
+        "div",
+        { class: "game__brand" },
         el("div", { class: "game__logo" }, marble("green", "marble--sm")),
-        el("div", {},
+        el(
+          "div",
+          {},
           el("h1", { class: "game__title" }, "Five in a Row"),
-          el("p", { class: "game__subtitle", text: "Pentago Variant • 9×9 Rotating Grid" }),
+          el("p", {
+            class: "game__subtitle",
+            text: "Pentago Variant • 9×9 Rotating Grid",
+          }),
         ),
       ),
-      el("div", { class: "chip" },
-        el("span", { class: "chip__label", text: session.roomCode ? `ROOM: #${session.roomCode}` : "LOCAL GAME" }),
-        el("button", {
-          class: "chip__leave",
-          attrs: { type: "button" },
-          on: {
-            click: () => {
-              const { state, viewerId } = session.view.get();
-              const message =
-                session.kind === "local"
-                  ? "The game will be lost."
-                  : viewerId === state.hostId
-                    ? "The game ends for everyone in this room."
-                    : "You leave the match and your seat is given up.";
-              void confirmDialog({
-                title: "Leave the match?",
-                message,
-                confirmLabel: "Leave Match",
-              }).then((confirmed) => {
-                if (confirmed) app.leave();
-              });
+      el(
+        "div",
+        { class: "chip" },
+        el("span", {
+          class: "chip__label",
+          text: session.roomCode ? `ROOM: #${session.roomCode}` : "LOCAL GAME",
+        }),
+        el(
+          "button",
+          {
+            class: "chip__leave",
+            attrs: { type: "button" },
+            on: {
+              click: () => {
+                const { state, viewerId } = session.view.get();
+                const message =
+                  session.kind === "local"
+                    ? "The game will be lost."
+                    : viewerId === state.hostId
+                      ? "The game ends for everyone in this room."
+                      : "You leave the match and your seat is given up.";
+                void confirmDialog({
+                  title: "Leave the match?",
+                  message,
+                  confirmLabel: "Leave Match",
+                }).then((confirmed) => {
+                  if (confirmed) app.leave();
+                });
+              },
             },
           },
-        }, icon("log-out", 16), "Leave Match"),
+          icon("log-out", 16),
+          "Leave Match",
+        ),
       ),
     ),
-    el("div", { class: "game__grid" },
-      el("aside", { class: "game__side game__side--info" },
+    el(
+      "div",
+      { class: "game__grid" },
+      el(
+        "aside",
+        { class: "game__side game__side--info" },
         panel("Active player", activeCard),
         panel("Players in match", playersTitleCount, playerList),
-        panel("How to play",
-          el("ul", { class: "howto" },
+        panel(
+          "How to play",
+          el(
+            "ul",
+            { class: "howto" },
             el("li", { text: "Place 1 marble on any empty slot." }),
             el("li", { text: "Turn any of the 9 subgrids by 90°." }),
             el("li", { text: "Align 5 of your marbles in a row to win!" }),
           ),
-          el("button", { class: "link-btn", text: "Full rules", attrs: { type: "button" }, on: { click: rulesDialog } }),
+          el("button", {
+            class: "link-btn",
+            text: "Full rules",
+            attrs: { type: "button" },
+            on: { click: rulesDialog },
+          }),
         ),
       ),
-      el("section", { class: "game__center" }, step, el("div", { class: "board-wrap" }, board.element)),
-      el("aside", { class: "game__side game__side--controls" },
-        panel("Gameplay controls",
+      el(
+        "section",
+        { class: "game__center" },
+        step,
+        el("div", { class: "board-wrap" }, board.element),
+      ),
+      el(
+        "aside",
+        { class: "game__side game__side--controls" },
+        panel(
+          "Gameplay controls",
           el("ul", { class: "checks" }, checkPlace, checkShift),
           confirmButton,
           undoButton,
           status,
         ),
-        el("section", { class: "panel" },
-          el("h2", { class: "panel__title panel__title--icon" }, icon("activity", 16), "Live match log"),
+        el(
+          "section",
+          { class: "panel" },
+          el(
+            "h2",
+            { class: "panel__title panel__title--icon" },
+            icon("activity", 16),
+            "Live match log",
+          ),
           logList,
         ),
       ),
@@ -182,7 +238,8 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
   }
 
   function statusFor(state: GameState, isMine: boolean): string {
-    if (state.phase === "finished") return state.outcome?.kind === "draw" ? "Draw" : "Game over";
+    if (state.phase === "finished")
+      return state.outcome?.kind === "draw" ? "Draw" : "Game over";
     if (!isMine) return "Waiting…";
     if (draft.cell === null) return "Placing…";
     return draft.rotation === null ? "Shifting…" : "Ready to confirm";
@@ -213,12 +270,34 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
 
     const skippable = isMine && canSkipShift(state, draft);
     const placed = draft.cell !== null;
-    setCheck(checkPlace, "1. Token Placed", placed ? "Done" : isMine ? "Active" : "Waiting", placed, !placed && isMine);
-    const shiftState = draft.rotation !== null ? "Done" : placed ? (skippable ? "Optional" : "Active") : "Waiting";
-    setCheck(checkShift, "2. Shift Subgrid", shiftState, draft.rotation !== null, placed && draft.rotation === null);
+    setCheck(
+      checkPlace,
+      "1. Token Placed",
+      placed ? "Done" : isMine ? "Active" : "Waiting",
+      placed,
+      !placed && isMine,
+    );
+    const shiftState =
+      draft.rotation !== null
+        ? "Done"
+        : placed
+          ? skippable
+            ? "Optional"
+            : "Active"
+          : "Waiting";
+    setCheck(
+      checkShift,
+      "2. Shift Subgrid",
+      shiftState,
+      draft.rotation !== null,
+      placed && draft.rotation === null,
+    );
 
     confirmButton.disabled = !(isMine && canConfirm(state, viewerId, draft));
-    undoButton.disabled = !(isMine && (draft.cell !== null || draft.rotation !== null));
+    undoButton.disabled = !(
+      isMine &&
+      (draft.cell !== null || draft.rotation !== null)
+    );
     setText(status, message);
   }
 
@@ -265,7 +344,15 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
       return;
     }
 
-    stepBadges.append(el("span", { class: "badge badge--turn", text: session.kind === "local" ? `${mover?.name ?? ""}'s TURN` : "YOUR TURN" }));
+    stepBadges.append(
+      el("span", {
+        class: "badge badge--turn",
+        text:
+          session.kind === "local"
+            ? `${mover?.name ?? ""}'s TURN`
+            : "YOUR TURN",
+      }),
+    );
     if (draft.cell === null) {
       setText(stepNumber, "1");
       setText(stepTitle, `STEP 1: ${who}place your ${color} marble`);
@@ -281,20 +368,34 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
           : "Turn any subgrid by 90° to finish your turn.",
       );
       if (skippable && draft.rotation === null) {
-        stepBadges.append(el("span", { class: "badge badge--hint", text: "You can skip the shift" }));
+        stepBadges.append(
+          el("span", {
+            class: "badge badge--hint",
+            text: "You can skip the shift",
+          }),
+        );
       }
     }
   }
 
-  function renderActive(state: GameState, mover: Player | undefined, isMine: boolean): void {
-    const shown = mover ?? state.players.find((p) => p.id === winnerId(state.outcome));
+  function renderActive(
+    state: GameState,
+    mover: Player | undefined,
+    isMine: boolean,
+  ): void {
+    const shown =
+      mover ?? state.players.find((p) => p.id === winnerId(state.outcome));
     if (!shown) {
-      activeCard.replaceChildren(el("p", { class: "muted", text: "No one is on turn." }));
+      activeCard.replaceChildren(
+        el("p", { class: "muted", text: "No one is on turn." }),
+      );
       return;
     }
     activeCard.replaceChildren(
       marble(shown.color, "marble--lg"),
-      el("div", {},
+      el(
+        "div",
+        {},
         el("p", { class: "active__name", text: shown.name }),
         el("p", { class: "active__status", text: statusFor(state, isMine) }),
       ),
@@ -314,7 +415,10 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
         const gone = offlineIds.includes(player.id);
         const { viewerId } = session.view.get();
         const canRemove =
-          gone && session.kind === "online" && viewerId === state.hostId && state.phase === "playing";
+          gone &&
+          session.kind === "online" &&
+          viewerId === state.hostId &&
+          state.phase === "playing";
         const label = gone
           ? "Reconnecting…"
           : player.id === winner
@@ -324,9 +428,14 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
               : "Waiting…";
         return el(
           "li",
-          { class: `match-player${active ? " match-player--active" : ""}`, attrs: { "data-color": player.color } },
+          {
+            class: `match-player${active ? " match-player--active" : ""}`,
+            attrs: { "data-color": player.color },
+          },
           marble(player.color, "marble--sm"),
-          el("div", { class: "match-player__info" },
+          el(
+            "div",
+            { class: "match-player__info" },
             el("span", { class: "match-player__name", text: player.name }),
             el("span", { class: "match-player__status", text: label }),
           ),
@@ -337,11 +446,17 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
                 attrs: { type: "button" },
                 on: {
                   click: () => {
-                    void session.dispatch({ type: "kick", targetId: player.id });
+                    void session.dispatch({
+                      type: "kick",
+                      targetId: player.id,
+                    });
                   },
                 },
               })
-            : el("span", { class: "match-player__count", text: `${countTokens(state.board, player.color)} placed` }),
+            : el("span", {
+                class: "match-player__count",
+                text: `${countTokens(state.board, player.color)} placed`,
+              }),
         );
       }),
     );
@@ -350,8 +465,13 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
   function renderLog(entries: readonly LogEntry[]): void {
     logList.replaceChildren(
       ...[...entries].reverse().map((entry) =>
-        el("li", { class: "log__entry" },
-          el("span", { class: "log__time", text: `[${timeFormat.format(entry.at)}]` }),
+        el(
+          "li",
+          { class: "log__entry" },
+          el("span", {
+            class: "log__time",
+            text: `[${timeFormat.format(entry.at)}]`,
+          }),
           ` ${entry.text}`,
         ),
       ),
@@ -369,7 +489,13 @@ export function mountGame(root: HTMLElement, app: App, session: Session): Unmoun
   };
 }
 
-function setCheck(item: HTMLElement, label: string, status: string, done: boolean, active: boolean): void {
+function setCheck(
+  item: HTMLElement,
+  label: string,
+  status: string,
+  done: boolean,
+  active: boolean,
+): void {
   item.className = `check${done ? " check--done" : ""}${active ? " check--active" : ""}`;
   item.replaceChildren(
     el("span", { class: "check__icon" }, done ? icon("check", 16) : ""),
@@ -391,9 +517,12 @@ function winningCells(outcome: GameOutcome | null): ReadonlySet<number> {
 function resultTitle(state: GameState): string {
   const outcome = state.outcome;
   if (outcome?.kind === "draw") {
-    return outcome.reason === "board-full" ? "Draw: the board is full" : "Draw: a shared win";
+    return outcome.reason === "board-full"
+      ? "Draw: the board is full"
+      : "Draw: a shared win";
   }
   const winner = state.players.find((p) => p.id === winnerId(outcome));
-  const suffix = outcome?.kind === "last-standing" ? " (last one standing)" : "";
+  const suffix =
+    outcome?.kind === "last-standing" ? " (last one standing)" : "";
   return `${winner?.name ?? "Someone"} wins!${suffix}`;
 }

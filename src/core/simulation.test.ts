@@ -24,15 +24,17 @@ describe("random playthroughs", () => {
       const pick = (max: number) => Math.floor(random() * max);
 
       const playerCount = 2 + pick(3);
-      let state = unwrap(applyAction(lobby(playerCount), "p1", { type: "start" }));
+      let state = unwrap(
+        applyAction(lobby(playerCount), "p1", { type: "start" }),
+      );
       let placed = 0;
 
       while (state.phase === "playing") {
         const mover = getCurrentPlayer(state);
         if (!mover) throw new Error("running game without a current player");
 
-        const empty = Array.from({ length: CELL_COUNT }, (_, i) => i).filter((i) =>
-          isCellEmpty(state.board, i),
+        const empty = Array.from({ length: CELL_COUNT }, (_, i) => i).filter(
+          (i) => isCellEmpty(state.board, i),
         );
         const previous = state;
         state = unwrap(
@@ -48,7 +50,10 @@ describe("random playthroughs", () => {
         placed++;
 
         expect(state.version).toBe(previous.version + 1);
-        const total = PLAYER_COLORS.reduce((sum, c) => sum + countTokens(state.board, c), 0);
+        const total = PLAYER_COLORS.reduce(
+          (sum, c) => sum + countTokens(state.board, c),
+          0,
+        );
         expect(total).toBe(placed);
       }
 

@@ -1,5 +1,9 @@
 import type { MemoryNetwork } from "./memory-transport";
-import type { JoinRoom, TrysteroAction, TrysteroRoom } from "./trystero-transport";
+import type {
+  JoinRoom,
+  TrysteroAction,
+  TrysteroRoom,
+} from "./trystero-transport";
 
 // A stand-in for the Trystero library, backed by the in-memory network, for
 // testing the adapter. One instance models one browser tab: like the real
@@ -20,7 +24,10 @@ export function createFakeTrystero(
     active.add(key);
     const transport = net.connect(roomId, peerId);
 
-    const handlers = new Map<string, Set<(data: unknown, context: { peerId: string }) => void>>();
+    const handlers = new Map<
+      string,
+      Set<(data: unknown, context: { peerId: string }) => void>
+    >();
     transport.onMessage((from, raw) => {
       const envelope = JSON.parse(raw) as { a: string; d: unknown };
       for (const handler of handlers.get(envelope.a) ?? []) {
@@ -52,10 +59,13 @@ export function createFakeTrystero(
           };
         },
       }),
-      onPeerJoin: (handler) => transport.onPeerJoin((peer) => handler({ peerId: peer })),
-      onPeerLeave: (handler) => transport.onPeerLeave((peer) => handler({ peerId: peer })),
+      onPeerJoin: (handler) =>
+        transport.onPeerJoin((peer) => handler({ peerId: peer })),
+      onPeerLeave: (handler) =>
+        transport.onPeerLeave((peer) => handler({ peerId: peer })),
       onError: () => () => undefined,
-      getPeers: () => Object.fromEntries(transport.peers().map((peer) => [peer, {}])),
+      getPeers: () =>
+        Object.fromEntries(transport.peers().map((peer) => [peer, {}])),
       leave: async () => {
         if (options.slowLeave) await options.slowLeave;
         transport.close();

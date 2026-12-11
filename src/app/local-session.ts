@@ -61,9 +61,15 @@ export function createLocalSession(
     if (!result.ok) return result;
 
     const lines = describeTransition(previous, result.value, actorId, action);
-    const entries = lines.map((text) => ({ id: nextEntryId++, at: now(), text }));
+    const entries = lines.map((text) => ({
+      id: nextEntryId++,
+      at: now(),
+      text,
+    }));
     // every new game starts with a clean log
-    log.update((old) => (action.type === "start" ? entries : [...old, ...entries]));
+    log.update((old) =>
+      action.type === "start" ? entries : [...old, ...entries],
+    );
     view.set(toView(result.value));
     return result;
   };

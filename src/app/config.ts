@@ -50,6 +50,7 @@ export function readConfig(input: {
       env["VITE_TURN_USERNAME"],
       env["VITE_TURN_CREDENTIAL"],
     ),
-    transport: new URLSearchParams(search).get("net") === "tabs" ? "tabs" : "trystero",
+    transport:
+      new URLSearchParams(search).get("net") === "tabs" ? "tabs" : "trystero",
   };
 }

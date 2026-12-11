@@ -37,7 +37,15 @@ describe("routes", () => {
   });
 
   it("falls back to the landing screen for anything unknown", () => {
-    for (const hash of ["", "#", "#/", "#/nope", "#/join/x", "#/lobby/x", "#/a/b/c"]) {
+    for (const hash of [
+      "",
+      "#",
+      "#/",
+      "#/nope",
+      "#/join/x",
+      "#/lobby/x",
+      "#/a/b/c",
+    ]) {
       expect(parseRoute(hash)).toEqual({ name: "landing" });
     }
   });
@@ -53,7 +61,9 @@ describe("resolveRoute", () => {
       name: "join",
       code: null,
     });
-    expect(resolveRoute({ name: "landing" }, null)).toEqual({ name: "landing" });
+    expect(resolveRoute({ name: "landing" }, null)).toEqual({
+      name: "landing",
+    });
   });
 
   it("sends session-only screens home without a session", () => {
@@ -62,8 +72,12 @@ describe("resolveRoute", () => {
   });
 
   it("lets the game phase pick the screen once a session exists", () => {
-    expect(resolveRoute({ name: "landing" }, "lobby")).toEqual({ name: "lobby" });
-    expect(resolveRoute({ name: "lobby" }, "playing")).toEqual({ name: "game" });
+    expect(resolveRoute({ name: "landing" }, "lobby")).toEqual({
+      name: "lobby",
+    });
+    expect(resolveRoute({ name: "lobby" }, "playing")).toEqual({
+      name: "game",
+    });
     expect(resolveRoute({ name: "join", code: null }, "finished")).toEqual({
       name: "game",
     });

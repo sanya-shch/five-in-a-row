@@ -86,10 +86,15 @@ for (const mode of MODES) {
       const w = createWorld(TIMING, mode);
       const fake = w.rawPeer("fake-host");
       fake.transport.onPeerJoin((peer) => {
-        fake.transport.send(peer, encode({ t: "announce", v: PROTOCOL_VERSION + 1 }));
+        fake.transport.send(
+          peer,
+          encode({ t: "announce", v: PROTOCOL_VERSION + 1 }),
+        );
       });
       const outcome = await w.tryJoin("bo", "blue");
-      expect(outcome.ok === false && outcome.error.code).toBe("version-mismatch");
+      expect(outcome.ok === false && outcome.error.code).toBe(
+        "version-mismatch",
+      );
     });
 
     it("tells a guest with another protocol version, from the host side", async () => {
@@ -109,7 +114,11 @@ for (const mode of MODES) {
         }),
       );
       w.run();
-      expect(raw.received.some((m) => m.t === "error" && m.code === "version-mismatch")).toBe(true);
+      expect(
+        raw.received.some(
+          (m) => m.t === "error" && m.code === "version-mismatch",
+        ),
+      ).toBe(true);
     });
   });
 
@@ -165,14 +174,24 @@ for (const mode of MODES) {
       w.run();
       const before = host.view.get().state;
 
-      raw.transport.send("host-peer", JSON.stringify({ t: "action", action: { type: "start" } }));
-      raw.transport.send("host-peer", JSON.stringify({ t: "action", action: { type: "kick", targetId: "host" } }));
+      raw.transport.send(
+        "host-peer",
+        JSON.stringify({ t: "action", action: { type: "start" } }),
+      );
+      raw.transport.send(
+        "host-peer",
+        JSON.stringify({
+          t: "action",
+          action: { type: "kick", targetId: "host" },
+        }),
+      );
       w.run();
 
-      expect(raw.received.filter((m) => m.t === "error").map((m) => m.t === "error" && m.code)).toEqual([
-        "not-host",
-        "not-host",
-      ]);
+      expect(
+        raw.received
+          .filter((m) => m.t === "error")
+          .map((m) => m.t === "error" && m.code),
+      ).toEqual(["not-host", "not-host"]);
       expect(host.view.get().state.phase).toBe(before.phase);
     });
 
@@ -183,9 +202,14 @@ for (const mode of MODES) {
       w.net.flush();
       const before = host.view.get().state;
 
-      raw.transport.send("host-peer", JSON.stringify({ t: "action", action: { type: "start" } }));
+      raw.transport.send(
+        "host-peer",
+        JSON.stringify({ t: "action", action: { type: "start" } }),
+      );
       w.run();
-      expect(raw.received.some((m) => m.t === "error" && m.code === "not-in-game")).toBe(true);
+      expect(
+        raw.received.some((m) => m.t === "error" && m.code === "not-in-game"),
+      ).toBe(true);
       expect(host.view.get().state).toBe(before);
     });
 
@@ -211,7 +235,10 @@ for (const mode of MODES) {
       w.run();
 
       const texts = bo.log.get().map((entry) => entry.text);
-      expect(texts).toEqual(["Game started", "Hana placed Green at Subgrid 1 (Top Left)"]);
+      expect(texts).toEqual([
+        "Game started",
+        "Hana placed Green at Subgrid 1 (Top Left)",
+      ]);
       expect(bo.log.get()).toEqual(host.log.get());
 
       bo.dispatch({ type: "leave" });
@@ -260,12 +287,16 @@ for (const mode of MODES) {
   function fakeHost(w: ReturnType<typeof createWorld>) {
     const lobbyState = unwrap(
       applyAction(
-        unwrap(createRoom({ hostId: "host", hostName: "Hana", hostColor: "green" })),
+        unwrap(
+          createRoom({ hostId: "host", hostName: "Hana", hostColor: "green" }),
+        ),
         "id-bo",
         { type: "join", name: "bo", color: "blue" },
       ),
     );
-    const startedState = unwrap(applyAction(lobbyState, "host", { type: "start" }));
+    const startedState = unwrap(
+      applyAction(lobbyState, "host", { type: "start" }),
+    );
     const raw = w.rawPeer("fake-host-peer");
     const send = (message: Parameters<typeof encode>[0]) => {
       raw.transport.send("peer-bo", encode(message));
@@ -290,7 +321,10 @@ for (const mode of MODES) {
       const w = createWorld(TIMING, mode);
       const fake = fakeHost(w);
       fake.raw.transport.onPeerJoin((peer) => {
-        fake.raw.transport.send(peer, encode({ t: "announce", v: PROTOCOL_VERSION }));
+        fake.raw.transport.send(
+          peer,
+          encode({ t: "announce", v: PROTOCOL_VERSION }),
+        );
       });
       fake.raw.transport.onMessage((_from, data) => {
         if (data.includes('"t":"join"')) fake.welcome(5);
@@ -375,7 +409,10 @@ for (const mode of MODES) {
 
       host.close();
       w.run(500);
-      expect(bo.status.get()).toEqual({ kind: "closed", reason: "room-closed" });
+      expect(bo.status.get()).toEqual({
+        kind: "closed",
+        reason: "room-closed",
+      });
       expect(host.status.get()).toEqual({ kind: "closed", reason: "left" });
       expect(host.dispatch({ type: "start" }).ok).toBe(false);
     });
@@ -503,7 +540,9 @@ for (const mode of MODES) {
         }),
       );
       w.run();
-      expect(thief.received.some((m) => m.t === "error" && m.code === "bad-secret")).toBe(true);
+      expect(
+        thief.received.some((m) => m.t === "error" && m.code === "bad-secret"),
+      ).toBe(true);
       expect(host.view.get().offlineIds).toEqual([]);
     });
   });
@@ -562,7 +601,10 @@ for (const mode of MODES) {
       w.run(500);
       expect(host.view.get().state.players).toHaveLength(2);
 
-      const revived = w.startHost(saved ? { restore: saved } : {}, "host-peer-2");
+      const revived = w.startHost(
+        saved ? { restore: saved } : {},
+        "host-peer-2",
+      );
       expect(revived.view.get().offlineIds).toEqual(["id-bo"]);
 
       w.run(11_000);
@@ -581,8 +623,13 @@ for (const mode of MODES) {
       const wrongRoom = { ...saved, roomCode: "ZZZZ" };
       expect(other.startHostResult({ restore: wrongRoom }).ok).toBe(false);
 
-      const wrongHost = { ...saved, state: { ...saved.state, hostId: "someone" } };
-      expect(createWorld(TIMING, mode).startHostResult({ restore: wrongHost }).ok).toBe(false);
+      const wrongHost = {
+        ...saved,
+        state: { ...saved.state, hostId: "someone" },
+      };
+      expect(
+        createWorld(TIMING, mode).startHostResult({ restore: wrongHost }).ok,
+      ).toBe(false);
     });
 
     it("saves after every change and forgets the room when it is closed", async () => {

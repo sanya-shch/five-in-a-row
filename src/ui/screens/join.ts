@@ -166,24 +166,57 @@ export function mountJoin(
         "Back to Home",
       ),
       code !== null &&
-        el("p", { class: "topbar__code" }, "ROOM CODE: ", el("strong", { text: code })),
+        el(
+          "p",
+          { class: "topbar__code" },
+          "ROOM CODE: ",
+          el("strong", { text: code }),
+        ),
     ),
     el(
       "form",
-      { class: "card card--form", attrs: { novalidate: true }, on: { submit: onSubmit } },
-      el("h1", { class: "card__title", text: code === null ? "Start the Battle" : "Join the Battle" }),
-      el("p", { class: "card__subtitle", text: "Set up your profile to enter the game lobby" }),
+      {
+        class: "card card--form",
+        attrs: { novalidate: true },
+        on: { submit: onSubmit },
+      },
+      el("h1", {
+        class: "card__title",
+        text: code === null ? "Start the Battle" : "Join the Battle",
+      }),
+      el("p", {
+        class: "card__subtitle",
+        text: "Set up your profile to enter the game lobby",
+      }),
       code === null &&
         el(
           "div",
-          { class: "segmented", attrs: { role: "radiogroup", "aria-label": "Where to play" } },
+          {
+            class: "segmented",
+            attrs: { role: "radiogroup", "aria-label": "Where to play" },
+          },
           ...modeButtons,
         ),
       code === null && modeHint,
-      el("label", { class: "field__label", text: "WHAT'S YOUR NAME?", attrs: { for: "player-name" } }),
+      el("label", {
+        class: "field__label",
+        text: "WHAT'S YOUR NAME?",
+        attrs: { for: "player-name" },
+      }),
       nameInput,
-      el("p", { class: "field__label", text: "CHOOSE YOUR COLOR TOKEN", attrs: { id: "color-label" } }),
-      el("div", { class: "color-chips", attrs: { role: "radiogroup", "aria-labelledby": "color-label" } }, ...chips),
+      el("p", {
+        class: "field__label",
+        text: "CHOOSE YOUR COLOR TOKEN",
+        attrs: { id: "color-label" },
+      }),
+      el(
+        "div",
+        {
+          class: "color-chips",
+          attrs: { role: "radiogroup", "aria-labelledby": "color-label" },
+        },
+        ...chips,
+      ),
       submit,
       error,
     ),

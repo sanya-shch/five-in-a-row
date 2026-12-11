@@ -9,7 +9,9 @@
   border: 2px solid transparent;
   border-radius: var(--radius-md);
   font-weight: 700;
-  transition: transform 0.12s ease, filter 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
 }
 
 .btn:hover:not(:disabled) {
@@ -159,8 +161,15 @@
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, var(--c-hi), var(--c-base) 55%, var(--c-shade));
-  box-shadow: inset 0 -3px 5px rgb(0 0 0 / 0.18), 0 2px 4px rgb(15 23 42 / 0.25);
+  background: radial-gradient(
+    circle at 32% 28%,
+    var(--c-hi),
+    var(--c-base) 55%,
+    var(--c-shade)
+  );
+  box-shadow:
+    inset 0 -3px 5px rgb(0 0 0 / 0.18),
+    0 2px 4px rgb(15 23 42 / 0.25);
 }
 
 .marble--sm {
@@ -208,7 +217,9 @@
 }
 
 .color-chip--selected .color-chip__disc {
-  box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--c-soft);
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 8px var(--c-soft);
 }
 
 .color-chip--selected .color-chip__disc svg {

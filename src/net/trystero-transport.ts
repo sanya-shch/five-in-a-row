@@ -14,7 +14,9 @@ export interface TrysteroRoom {
   makeAction(name: string): TrysteroAction;
   onPeerJoin(handler: (peer: { peerId: string }) => void): () => void;
   onPeerLeave(handler: (peer: { peerId: string }) => void): () => void;
-  onError(handler: (error: { code: string; message?: string }) => void): () => void;
+  onError(
+    handler: (error: { code: string; message?: string }) => void,
+  ): () => void;
   getPeers(): Record<string, unknown>;
   leave(): Promise<void>;
 }

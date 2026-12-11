@@ -6,7 +6,9 @@ import type { Route } from "./routes";
 // The slice of `window` the router needs, so tests can pass a small fake.
 export interface RouterHost {
   readonly location: { hash: string };
-  readonly history: { replaceState(data: null, unused: string, url: string): void };
+  readonly history: {
+    replaceState(data: null, unused: string, url: string): void;
+  };
   addEventListener(type: "hashchange", listener: () => void): void;
   removeEventListener(type: "hashchange", listener: () => void): void;
 }

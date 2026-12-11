@@ -18,7 +18,9 @@ const identity: GuestIdentity = {
 
 describe("parseGuestIdentity", () => {
   it("accepts a valid identity after a JSON round trip", () => {
-    expect(parseGuestIdentity(JSON.parse(JSON.stringify(identity)))).toEqual(identity);
+    expect(parseGuestIdentity(JSON.parse(JSON.stringify(identity)))).toEqual(
+      identity,
+    );
   });
 
   it("rejects malformed or foreign data", () => {

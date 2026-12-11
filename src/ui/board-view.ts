@@ -1,4 +1,9 @@
-import { BOARD_SIZE, CELL_COUNT, SUBGRID_COUNT, SUBGRID_SIZE } from "../core/constants";
+import {
+  BOARD_SIZE,
+  CELL_COUNT,
+  SUBGRID_COUNT,
+  SUBGRID_SIZE,
+} from "../core/constants";
 import { subgridLabel } from "../app/match-log";
 import type { Rotation } from "../core/game-types";
 import { toCoords } from "../core/board";
@@ -45,7 +50,10 @@ const DIRECTION_LABEL: Record<RotationDirection, string> = {
 export function createBoardView(callbacks: BoardCallbacks): BoardView {
   const cells: HTMLButtonElement[] = [];
   const subgrids: SubgridParts[] = [];
-  const root = el("div", { class: "board", attrs: { role: "group", "aria-label": "Game board" } });
+  const root = el("div", {
+    class: "board",
+    attrs: { role: "group", "aria-label": "Game board" },
+  });
 
   for (let subgrid = 0; subgrid < SUBGRID_COUNT; subgrid++) {
     const grid = el("div", { class: "subgrid" });
@@ -54,13 +62,22 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
       cw: rotateButton(subgrid, "cw", callbacks),
     };
     const frame = el("div", { class: "subgrid__frame" }, grid);
-    const element = el("div", { class: "subgrid__wrap" }, frame, buttons.ccw, buttons.cw);
+    const element = el(
+      "div",
+      { class: "subgrid__wrap" },
+      frame,
+      buttons.ccw,
+      buttons.cw,
+    );
     subgrids.push({ element: frame, buttons });
     root.append(element);
 
     for (let local = 0; local < SUBGRID_SIZE * SUBGRID_SIZE; local++) {
-      const row = Math.floor(subgrid / SUBGRID_SIZE) * SUBGRID_SIZE + Math.floor(local / SUBGRID_SIZE);
-      const col = (subgrid % SUBGRID_SIZE) * SUBGRID_SIZE + (local % SUBGRID_SIZE);
+      const row =
+        Math.floor(subgrid / SUBGRID_SIZE) * SUBGRID_SIZE +
+        Math.floor(local / SUBGRID_SIZE);
+      const col =
+        (subgrid % SUBGRID_SIZE) * SUBGRID_SIZE + (local % SUBGRID_SIZE);
       const index = row * BOARD_SIZE + col;
       const cell = el("button", {
         class: "cell",
@@ -82,9 +99,15 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
     const target = next ?? lastRotation;
     if (target && !prefersReducedMotion()) {
       // the preview is already rotated, so start from the old orientation
-      const sign = (next ? target.direction : opposite(target.direction)) === "cw" ? -1 : 1;
+      const sign =
+        (next ? target.direction : opposite(target.direction)) === "cw"
+          ? -1
+          : 1;
       subgrids[target.subgrid]?.element.animate(
-        [{ transform: `rotate(${90 * sign}deg)` }, { transform: "rotate(0deg)" }],
+        [
+          { transform: `rotate(${90 * sign}deg)` },
+          { transform: "rotate(0deg)" },
+        ],
         { duration: 260, easing: "cubic-bezier(0.3, 0.7, 0.3, 1)" },
       );
     }
@@ -111,7 +134,10 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
 
       subgrids.forEach((parts, subgrid) => {
         const chosen = props.rotation?.subgrid === subgrid;
-        parts.element.parentElement?.classList.toggle("subgrid__wrap--chosen", chosen);
+        parts.element.parentElement?.classList.toggle(
+          "subgrid__wrap--chosen",
+          chosen,
+        );
         for (const direction of ["ccw", "cw"] as const) {
           const button = parts.buttons[direction];
           button.hidden = !props.canRotate;
@@ -126,7 +152,8 @@ export function createBoardView(callbacks: BoardCallbacks): BoardView {
         }
       });
 
-      if (!sameRotation(lastRotation, props.rotation)) animateTurn(props.rotation);
+      if (!sameRotation(lastRotation, props.rotation))
+        animateTurn(props.rotation);
     },
   };
 }
@@ -162,12 +189,24 @@ function opposite(direction: RotationDirection): RotationDirection {
 }
 
 function sameRotation(a: Rotation | null, b: Rotation | null): boolean {
-  return a === b || (a !== null && b !== null && a.subgrid === b.subgrid && a.direction === b.direction);
+  return (
+    a === b ||
+    (a !== null &&
+      b !== null &&
+      a.subgrid === b.subgrid &&
+      a.direction === b.direction)
+  );
 }
 
-function describeCell(index: number, color: string | null, pending: boolean): string {
+function describeCell(
+  index: number,
+  color: string | null,
+  pending: boolean,
+): string {
   const { row, col } = toCoords(index);
   const where = `Row ${row + 1}, column ${col + 1}`;
   if (color === null) return `${where}, empty`;
-  return pending ? `${where}, your pending ${color} marble` : `${where}, ${color}`;
+  return pending
+    ? `${where}, your pending ${color} marble`
+    : `${where}, ${color}`;
 }

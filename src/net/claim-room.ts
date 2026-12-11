@@ -30,7 +30,11 @@ export async function claimRoom(
   for (let attempt = 0; attempt < attempts; attempt++) {
     const code = generate();
     const transport = options.createTransport(roomIdFor(code));
-    const taken = await probe(transport, options.scheduler, options.probeMs ?? 3000);
+    const taken = await probe(
+      transport,
+      options.scheduler,
+      options.probeMs ?? 3000,
+    );
     if (!taken) return { ok: true, value: { code, transport } };
     transport.close();
   }

@@ -128,7 +128,9 @@ describe("Trystero transport adapter", () => {
       {
         appId: "my-app",
         identity: "none",
-        turnConfig: [{ urls: "turn:t.example", username: "u", credential: "c" }],
+        turnConfig: [
+          { urls: "turn:t.example", username: "u", credential: "c" },
+        ],
       },
       ROOM,
     ]);
@@ -198,7 +200,10 @@ describe("Trystero transport adapter", () => {
       finishLeaving = resolve;
     });
     const fake = createFakeTrystero(net, ["first", "second"], { slowLeave });
-    const make = createTrysteroTransportFactory({ joinRoom: fake.joinRoom, appId: "t" });
+    const make = createTrysteroTransportFactory({
+      joinRoom: fake.joinRoom,
+      appId: "t",
+    });
 
     make(ROOM).close();
     make(ROOM).close();

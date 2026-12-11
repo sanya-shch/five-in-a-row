@@ -91,7 +91,9 @@ describe("createLocalSession", () => {
     session.dispatch({ type: "rematch" });
     session.hotSeat?.addPlayer("Di", "yellow");
     session.dispatch({ type: "start" });
-    expect(session.log.get().map((entry) => entry.text)).toEqual(["Game started"]);
+    expect(session.log.get().map((entry) => entry.text)).toEqual([
+      "Game started",
+    ]);
   });
 
   it("gives every log entry a unique id", () => {

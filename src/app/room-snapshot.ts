@@ -31,7 +31,10 @@ export function parsePersistedRoom(value: unknown): PersistedRoom | null {
   }
   if (!isGameState(state)) return null;
   if (typeof savedAt !== "number" || !Number.isFinite(savedAt)) return null;
-  if (!isRecord(secrets) || !Object.values(secrets).every((s) => typeof s === "string")) {
+  if (
+    !isRecord(secrets) ||
+    !Object.values(secrets).every((s) => typeof s === "string")
+  ) {
     return null;
   }
   if (

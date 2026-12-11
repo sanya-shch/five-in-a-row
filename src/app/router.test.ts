@@ -25,7 +25,10 @@ function fakeHost(hash = "") {
 describe("createRouter", () => {
   it("starts from the current hash", () => {
     const { host } = fakeHost("#/join/X9F3");
-    expect(createRouter(host).route.get()).toEqual({ name: "join", code: "X9F3" });
+    expect(createRouter(host).route.get()).toEqual({
+      name: "join",
+      code: "X9F3",
+    });
   });
 
   it("navigates by setting the hash and reacts to hashchange", () => {

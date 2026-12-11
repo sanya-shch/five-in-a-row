@@ -33,7 +33,13 @@ startShell(
   createApp(window, {
     createTransport,
     scheduler: systemScheduler,
-    hostStore: createStorageRoomStore(localStorage, `${config.appId}:host-room`),
-    guestStore: createStorageGuestStore(localStorage, `${config.appId}:guest-seat`),
+    hostStore: createStorageRoomStore(
+      localStorage,
+      `${config.appId}:host-room`,
+    ),
+    guestStore: createStorageGuestStore(
+      localStorage,
+      `${config.appId}:guest-seat`,
+    ),
   }),
 );

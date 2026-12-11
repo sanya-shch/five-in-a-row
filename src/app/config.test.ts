@@ -26,17 +26,19 @@ describe("parseIceServers", () => {
   });
 
   it("skips TURN entries without credentials instead of breaking the browser", () => {
-    expect(parseIceServers("turn:relay.example.com", undefined, undefined)).toEqual([]);
+    expect(
+      parseIceServers("turn:relay.example.com", undefined, undefined),
+    ).toEqual([]);
     expect(parseIceServers("turn:relay.example.com", "user", "")).toEqual([]);
-    expect(parseIceServers("stun:a.example.com turn:b.example.com", "", "")).toEqual([
-      { urls: ["stun:a.example.com"] },
-    ]);
+    expect(
+      parseIceServers("stun:a.example.com turn:b.example.com", "", ""),
+    ).toEqual([{ urls: ["stun:a.example.com"] }]);
   });
 
   it("ignores anything that is not a STUN or TURN address", () => {
-    expect(parseIceServers("http://example.com, ftp:x, stun:ok.example", "u", "c")).toEqual([
-      { urls: ["stun:ok.example"] },
-    ]);
+    expect(
+      parseIceServers("http://example.com, ftp:x, stun:ok.example", "u", "c"),
+    ).toEqual([{ urls: ["stun:ok.example"] }]);
   });
 });
 
@@ -49,8 +51,12 @@ describe("readConfig", () => {
   });
 
   it("lets a deployment choose its own app id", () => {
-    expect(readConfig({ ...base, env: { VITE_APP_ID: "  my-fork " } }).appId).toBe("my-fork");
-    expect(readConfig({ ...base, env: { VITE_APP_ID: "  " } }).appId).toBe("five-in-a-row");
+    expect(
+      readConfig({ ...base, env: { VITE_APP_ID: "  my-fork " } }).appId,
+    ).toBe("my-fork");
+    expect(readConfig({ ...base, env: { VITE_APP_ID: "  " } }).appId).toBe(
+      "five-in-a-row",
+    );
   });
 
   it("reads TURN settings from the environment", () => {
@@ -70,6 +76,8 @@ describe("readConfig", () => {
   it("selects the tab-to-tab transport only when asked for", () => {
     expect(readConfig(base).transport).toBe("trystero");
     expect(readConfig({ ...base, search: "?net=tabs" }).transport).toBe("tabs");
-    expect(readConfig({ ...base, search: "?net=other" }).transport).toBe("trystero");
+    expect(readConfig({ ...base, search: "?net=other" }).transport).toBe(
+      "trystero",
+    );
   });
 });

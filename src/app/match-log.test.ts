@@ -86,12 +86,22 @@ describe("describeTransition", () => {
     const leave = { type: "leave" } as const;
     const inLobby = lobby(3);
     expect(
-      describeTransition(inLobby, unwrap(applyAction(inLobby, "p2", leave)), "p2", leave),
+      describeTransition(
+        inLobby,
+        unwrap(applyAction(inLobby, "p2", leave)),
+        "p2",
+        leave,
+      ),
     ).toEqual([]);
 
     const running = playing(3);
     expect(
-      describeTransition(running, unwrap(applyAction(running, "p2", leave)), "p2", leave),
+      describeTransition(
+        running,
+        unwrap(applyAction(running, "p2", leave)),
+        "p2",
+        leave,
+      ),
     ).toEqual(["Player 2 left the game"]);
   });
 
@@ -100,10 +110,20 @@ describe("describeTransition", () => {
     const kick = { type: "kick", targetId: "p3" } as const;
     const ban = { type: "ban", targetId: "p3" } as const;
     expect(
-      describeTransition(state, unwrap(applyAction(state, "p1", kick)), "p1", kick),
+      describeTransition(
+        state,
+        unwrap(applyAction(state, "p1", kick)),
+        "p1",
+        kick,
+      ),
     ).toEqual(["Player 3 was removed"]);
     expect(
-      describeTransition(state, unwrap(applyAction(state, "p1", ban)), "p1", ban),
+      describeTransition(
+        state,
+        unwrap(applyAction(state, "p1", ban)),
+        "p1",
+        ban,
+      ),
     ).toEqual(["Player 3 was banned"]);
   });
 });
